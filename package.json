@@ -1,0 +1,28 @@
+{
+  "name": "exposure-radar-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "暴露面雷达 —— 本地优先的个人暴露面自查工具",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"pnpm --filter exposure-radar dev:api\" \"pnpm --filter @exposure-radar/web dev\"",
+    "build": "pnpm -r --if-present build",
+    "start": "pnpm build && pnpm --filter exposure-radar start",
+    "demo": "pnpm --filter exposure-radar demo",
+    "fixture:demo": "tsx apps/web/scripts/generate-demo-fixture.mts",
+    "test": "vitest run",
+    "typecheck": "pnpm -r --if-present typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

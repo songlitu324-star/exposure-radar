@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 私密报告安全问题 / Report a security vulnerability privately
+    url: https://github.com/songlitu324-star/exposure-radar/security/advisories/new
+    about: 请勿在公开 Issue 中发布漏洞细节、API Key 或真实个人数据。
+  - name: 维护者主页 / Maintainer profile
+    url: https://github.com/songlitu324-star
+    about: 如果私密漏洞报告入口暂不可用，可通过主页所列公开方式联系维护者。

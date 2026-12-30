@@ -1,0 +1,342 @@
+{
+  "schemaVersion": "0.1",
+  "id": "demo-report-0001",
+  "generatedAt": "2026-12-30T02:30:00.000Z",
+  "demo": true,
+  "subject": {
+    "emailMasked": "xi***@example.com",
+    "usernamesMasked": [
+      "xi***v"
+    ]
+  },
+  "headline": "发现了需要立即处理的暴露信号",
+  "score": {
+    "value": 92,
+    "level": "critical",
+    "label": "严重",
+    "explanation": "发现了高风险暴露信号，其中包含高度敏感的信息。建议今天就按优先级处理。"
+  },
+  "summary": {
+    "breachSources": 7,
+    "breachRecords": 14,
+    "exposedFieldTypes": 10,
+    "passwordStatus": "pwned",
+    "publicProfiles": 2
+  },
+  "dataQuality": {
+    "status": "complete"
+  },
+  "findings": [
+    {
+      "id": "breach-exposure",
+      "category": "breach",
+      "severity": "high",
+      "title": "发现公开泄露记录",
+      "summary": "在公开泄露索引中发现 14 条相关记录，共涉及 7 个公开泄露来源、10 类信息。其中包括密码、真实姓名、手机号等敏感信息。",
+      "scoreImpact": 55,
+      "evidence": [
+        {
+          "label": "泄露来源",
+          "value": "7 个（BookNest.example、FitTrack.example、CloudNotes.example、GameHub.example、TravelMate.example 等）"
+        },
+        {
+          "label": "LeakCheck 记录数",
+          "value": "14 条（记录数不等同于独立泄露事件数）"
+        },
+        {
+          "label": "暴露信息类型",
+          "value": "邮箱地址、密码、真实姓名、手机号、住址/位置、出生日期、IP/设备信息、用户名/昵称、公司/职业信息、其他信息"
+        },
+        {
+          "label": "确认来源",
+          "value": "LeakCheck、XposedOrNot"
+        }
+      ],
+      "recommendationIds": [
+        "rotate-passwords",
+        "check-account-activity",
+        "enable-2fa",
+        "protect-financial",
+        "guard-against-phishing",
+        "adopt-password-manager",
+        "use-email-alias"
+      ],
+      "sourceIds": [
+        "leakcheck",
+        "xposedornot"
+      ]
+    },
+    {
+      "id": "password-pwned",
+      "category": "password",
+      "severity": "critical",
+      "title": "检测的密码已出现在泄露密码库",
+      "summary": "你检测的密码在公开泄露密码库中出现过 23,000 次。如果其他账号仍在使用相同密码，攻击者可能用它尝试登录。",
+      "scoreImpact": 28,
+      "evidence": [
+        {
+          "label": "出现次数",
+          "value": "23,000 次"
+        },
+        {
+          "label": "隐私保护",
+          "value": "仅发送 SHA-1 前 5 位，未发送或保存明文密码"
+        }
+      ],
+      "recommendationIds": [
+        "rotate-passwords",
+        "check-account-activity",
+        "enable-2fa",
+        "adopt-password-manager"
+      ],
+      "sourceIds": [
+        "pwnedpasswords"
+      ]
+    },
+    {
+      "id": "public-gravatar",
+      "category": "public",
+      "severity": "low",
+      "title": "邮箱关联公开的 Gravatar 资料",
+      "summary": "任何知道或猜到你的邮箱的人都可能看到与它关联的头像或公开资料。它本身不是泄露，但会增加账号被关联和定向钓鱼的风险。",
+      "scoreImpact": 5,
+      "evidence": [
+        {
+          "label": "检测结果",
+          "value": "通过邮箱哈希检测到公开的 Gravatar 头像/资料（未读取或保存资料内容）"
+        }
+      ],
+      "recommendationIds": [
+        "enable-2fa",
+        "review-public-profile"
+      ],
+      "sourceIds": [
+        "gravatar"
+      ]
+    },
+    {
+      "id": "public-github",
+      "category": "public",
+      "severity": "low",
+      "title": "GitHub 公开资料透露了身份线索",
+      "summary": "你提供的 GitHub 用户名有公开资料，并显示了真实姓名、所在地、公司/组织等字段。请确认这些信息是你愿意长期公开的。",
+      "scoreImpact": 4,
+      "evidence": [
+        {
+          "label": "账号 xi***v",
+          "value": "公开字段：真实姓名、所在地、公司/组织"
+        }
+      ],
+      "recommendationIds": [
+        "enable-2fa",
+        "review-public-profile"
+      ],
+      "sourceIds": [
+        "github"
+      ]
+    }
+  ],
+  "actionPlan": [
+    {
+      "id": "rotate-passwords",
+      "title": "更换已经泄露的密码",
+      "description": "你检测的密码已经出现在公开泄露库中。如果其他账号仍在使用相同密码，攻击者可以拿它去撞库登录。",
+      "steps": [
+        "优先更换邮箱、网银、支付、社交账号的密码，不要继续使用曾出现在泄露库中的密码。",
+        "每个账号使用不同密码，建议至少 16 位并交给密码管理器生成。",
+        "改完密码后检查账号的登录设备与恢复方式，必要时让其他设备下线。"
+      ],
+      "timeframe": "today",
+      "priority": 1,
+      "findingIds": [
+        "breach-exposure",
+        "password-pwned"
+      ]
+    },
+    {
+      "id": "check-account-activity",
+      "title": "排查账号是否已被他人登录",
+      "description": "先确认邮箱和重要账号没有异常登录、转发规则或陌生的恢复方式；越早发现，处置成本越低。",
+      "steps": [
+        "检查邮箱的登录设备、登录历史、自动转发与收件规则，删除不认识的项目。",
+        "检查银行、支付与社交账号的最近登录记录，移除陌生设备与第三方应用授权。",
+        "确认恢复邮箱、恢复手机号和安全问题仍然由你控制。"
+      ],
+      "timeframe": "today",
+      "priority": 2,
+      "findingIds": [
+        "breach-exposure",
+        "password-pwned"
+      ]
+    },
+    {
+      "id": "enable-2fa",
+      "title": "给重要账号开启两步验证",
+      "description": "即使密码再次泄露，第二道验证也能挡住大多数单纯依靠密码的登录尝试。",
+      "steps": [
+        "优先为邮箱、网银/支付、社交账号开启两步验证。",
+        "优先使用通行密钥（Passkey）或认证器 App，比短信验证码更安全。",
+        "保存好恢复码，不要把验证码告诉任何人（包括自称客服或公检法的人）。"
+      ],
+      "timeframe": "today",
+      "priority": 3,
+      "findingIds": [
+        "breach-exposure",
+        "password-pwned",
+        "public-gravatar",
+        "public-github"
+      ]
+    },
+    {
+      "id": "protect-financial",
+      "title": "为财务与身份信息加一道锁",
+      "description": "泄露信息里出现了财务、证件或密码类内容，这些信息可能被用于撞库、冒充客服或精准诈骗。",
+      "steps": [
+        "打开银行、支付账户的交易提醒与登录提醒，发现异常立即冻结/挂失并联系官方客服。",
+        "如果怀疑银行卡信息外泄，考虑更换卡片并检查近期的自动扣款与授权。",
+        "不要向任何人透露验证码、网银密码或屏幕共享；自称客服/公检法的来电请挂断后自行回拨官方号码。"
+      ],
+      "timeframe": "today",
+      "priority": 4,
+      "findingIds": [
+        "breach-exposure"
+      ]
+    },
+    {
+      "id": "review-public-profile",
+      "title": "清理不必要的公开资料",
+      "description": "公开资料本身不一定危险，但真实姓名、所在地、公司等信息会让账号更容易被关联，也方便了定制化钓鱼。",
+      "steps": [
+        "检查 Gravatar：如果不需要公开头像/资料，移除或改为不暴露个人身份的图片。",
+        "检查 GitHub 公开资料里的姓名、公司、所在地、个人网站和简介，删掉不需要长期公开的内容。",
+        "搜索自己的常用昵称，看看是否还有其他公开页面把多个账号关联在一起。"
+      ],
+      "timeframe": "week",
+      "priority": 5,
+      "findingIds": [
+        "public-gravatar",
+        "public-github"
+      ]
+    },
+    {
+      "id": "guard-against-phishing",
+      "title": "别让泄露信息变成精准诈骗的剧本",
+      "description": "当对方能说出你的姓名、住址、手机号或订单信息时，很容易获得信任。请记住：知道这些信息，不等于对方是官方。",
+      "steps": [
+        "接到“退款、理赔、账户异常、公检法”来电时，挂断并通过官方 App 或官方电话核实。",
+        "和家人约定一个只有你们知道的安全暗语，用于紧急求助时确认身份。",
+        "不点击陌生短信/邮件里的链接，不安装对方要求的屏幕共享或远程控制软件。"
+      ],
+      "timeframe": "week",
+      "priority": 6,
+      "findingIds": [
+        "breach-exposure"
+      ]
+    },
+    {
+      "id": "adopt-password-manager",
+      "title": "用密码管理器告别重复密码",
+      "description": "密码管理器的真正价值不是“记住密码”，而是让你能为每个网站生成独一无二的长密码。",
+      "steps": [
+        "选择一个你信任的密码管理器，先为主密码开启两步验证。",
+        "从邮箱、银行、支付账号开始，把重要账号逐个换成随机生成的长密码。",
+        "不要直接把新密码明文保存在浏览器笔记、聊天记录或桌面上。"
+      ],
+      "timeframe": "week",
+      "priority": 7,
+      "findingIds": [
+        "breach-exposure",
+        "password-pwned"
+      ]
+    },
+    {
+      "id": "use-email-alias",
+      "title": "用邮箱别名隔离不同网站",
+      "description": "如果每个网站都使用独立邮箱别名，一家网站泄露后你更容易知道风险来自哪里，也能减少邮箱地址被拼凑利用。",
+      "steps": [
+        "为购物、论坛、订阅等非核心网站使用专属别名邮箱。",
+        "邮箱、银行、政务等重要账号保留主邮箱，并单独加强保护。",
+        "收到泄露通知时，停用对应别名，而不是更换所有账号。"
+      ],
+      "timeframe": "later",
+      "priority": 8,
+      "findingIds": [
+        "breach-exposure"
+      ]
+    },
+    {
+      "id": "recheck-exposure",
+      "title": "把体检变成习惯",
+      "description": "新的泄露每天都在发生，单次体检只能反映查询时的公开数据。定期复查，才能在风险扩散前处理。",
+      "steps": [
+        "每 3–6 个月复查一次邮箱、密码与公开资料。",
+        "看到新的数据泄露新闻或收到服务商通知时，重点检查相关账号。",
+        "如果再次发现暴露，先处理密码与两步验证，再考虑更换邮箱。"
+      ],
+      "timeframe": "later",
+      "priority": 9,
+      "findingIds": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "leakcheck",
+      "label": "LeakCheck Public API",
+      "status": "ok",
+      "message": "LeakCheck 发现 14 条公开泄露记录，涉及 7 个来源。",
+      "durationMs": 0,
+      "attribution": {
+        "label": "Powered by LeakCheck",
+        "url": "https://leakcheck.io/"
+      }
+    },
+    {
+      "id": "xposedornot",
+      "label": "XposedOrNot API",
+      "status": "ok",
+      "message": "XposedOrNot 发现 2 个相关泄露来源。",
+      "durationMs": 0,
+      "attribution": {
+        "label": "XposedOrNot API",
+        "url": "https://xposedornot.com/"
+      }
+    },
+    {
+      "id": "hibp",
+      "label": "Have I Been Pwned (HIBP)",
+      "status": "skipped",
+      "message": "未提供 HIBP API Key，已跳过（可选增强数据源）。"
+    },
+    {
+      "id": "pwnedpasswords",
+      "label": "Pwned Passwords",
+      "status": "ok",
+      "message": "该密码在 Pwned Passwords 中出现过 23,000 次，请立即更换。",
+      "durationMs": 0
+    },
+    {
+      "id": "gravatar",
+      "label": "Gravatar",
+      "status": "ok",
+      "message": "检测到与邮箱关联的公开 Gravatar 头像/资料。",
+      "durationMs": 0,
+      "attribution": {
+        "label": "Gravatar",
+        "url": "https://gravatar.com/"
+      }
+    },
+    {
+      "id": "github",
+      "label": "GitHub 公开资料",
+      "status": "ok",
+      "message": "检查了 1 个用户名，发现 1 个公开 GitHub 账号。",
+      "durationMs": 0,
+      "attribution": {
+        "label": "GitHub REST API",
+        "url": "https://docs.github.com/rest/users/users"
+      }
+    }
+  ],
+  "ai": null,
+  "disclaimer": "本报告仅基于本次可访问的公开数据源与本地规则生成，用于个人自查，不构成安全保证或法律意见。请仅查询本人或已获授权的信息。"
+}

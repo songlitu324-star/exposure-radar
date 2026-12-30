@@ -1,0 +1,43 @@
+name: 功能建议 / Feature request
+description: 提出与“本地优先的个人暴露面自查”定位一致的新功能或体验改进。
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先看 [README 的“它不做什么”](https://github.com/songlitu324-star/exposure-radar#它不做什么)。
+        本项目不做批量/他人查询、开盒、社工库或杀毒/防火墙；请说明建议如何保持本地优先与如实降级。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 请描述真实场景与现有方案的不足，而不是先指定实现方案。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的方案
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: 隐私与数据流影响
+      description: 会新增什么数据源或发送字段？是否会持久化？会展示 AI 生成结果吗？如果暂不确定可写“待讨论”。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案（可选）
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 该建议面向本人或已授权信息的安全自查，不包含查询他人、批量采集或绕过授权。
+          required: true
+        - label: 我没有在 Issue 中粘贴真实个人数据、API Key 或未脱敏报告。
+          required: true

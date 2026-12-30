@@ -1,0 +1,80 @@
+name: Bug 报告 / Bug report
+description: 报告可复现的缺陷或异常行为（安全问题请走私密渠道）。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **请先脱敏。** 不要粘贴真实 DeepSeek / HIBP Key、真实邮箱、真实体检报告、他人的个人信息或未公开的漏洞利用细节。
+        真实 DeepSeek 调用目前是“已通过模拟测试，真实调用待验证”；若与该状态相关，请说明。
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 提交
+      description: 例如 v0.1.0 或 commit SHA。
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 运行方式
+      options:
+        - 本地 Web（pnpm dev）
+        - 本地 Web（pnpm start / 生产构建）
+        - CLI
+        - 静态演示页（GitHub Pages / dist-demo）
+        - 其他 / 不确定
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 操作系统与浏览器
+      options:
+        - Windows + Edge / Chrome
+        - macOS + Safari / Chrome
+        - Linux + Firefox / Chrome
+        - 仅 CLI（终端）
+        - 其他（请写在补充信息）
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 请使用虚构测试数据描述现象；可附上已脱敏截图。
+      placeholder: 实际结果是什么？是否出现报错？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最小复现步骤
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息（可选）
+      description: 网络环境（例如是否被 Cloudflare 拦截）、Node/pnpm 版本、脱敏后的报错文本等。
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已去除所有真实 API Key、真实个人数据与他人信息；这是可公开描述的问题。
+          required: true
+        - label: 我已搜索现有 Issue，确认没有重复提交。
+          required: true
