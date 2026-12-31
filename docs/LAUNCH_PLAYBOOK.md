@@ -2,8 +2,8 @@
 
 > 适用仓库：`exposure-radar` · 账号：`songlitu324-star`（涂松利）  
 > 仓库地址：<https://github.com/songlitu324-star/exposure-radar>  
-> 静态演示（2026-12-31 已上线）：<https://songlitu324-star.github.io/exposure-radar/><br>
-> 状态时间：2026-12-31（v0.2 本地实现与验证完成；**v0.2 尚未提交/推送，线上当前仍为 v0.1 的 A 只读演示快照**）。**凡涉及 GitHub 远端、Pages、社交发布的项目，只有实际完成后才能勾选 `[x]`；v0.2 的部署/线上验收记录在完成后补充。**
+> 在线体验（2027-01-01 更新）：[体检静态演示](https://songlitu324-star.github.io/exposure-radar/)（A 只读快照，含 v0.2 入口与更新后的演示页） · [骗术雷达离线版](https://songlitu324-star.github.io/exposure-radar/check.html)（B，浏览器离线规则工具）<br>
+> 状态时间：2027-01-01（v0.2 已提交推送 `bc6e191`；CI run `#52996600605` 与 Pages run `#52996600625` 成功；线上 `/` 与 `/check.html` 双入口验收通过；**B 消息 AI 真实成功调用仍待验证**）。**凡涉及 GitHub 远端、Pages、社交发布的项目，只有实际完成后才能勾选 `[x]`。**
 
 ## 0. 一句话与基准事实
 
@@ -72,7 +72,7 @@ git remote -v                   # origin https://github.com/songlitu324-star/exp
 - [x] **Actions → General**：GitHub Actions 已允许并实际运行；Pages 部署所需权限已在工作流中声明（`pages: write`、`id-token: write`）
 - [x] **Settings → Pages**：Source 为 **GitHub Actions**；`Deploy static demo to GitHub Pages` 已成功
 - [ ] **Branches / Rulesets**（可选但推荐）：尚未保护 `main`
-- [x] **Actions 实际运行**：CI（run `#52792211682`）成功；Pages 工作流（run `#52792211798`，第 2 次运行）成功（2026-12-31）。
+- [x] **Actions 实际运行**：v0.1 CI（run `#52792211682`）与 Pages（run `#52792211798`，第 2 次运行）成功（2026-12-31）；v0.2 CI（run `#52996600605`）与 Pages（run `#52996600625`）均成功（2027-01-01，commit `bc6e191`）。
 
 > 已核对（2026-12-31，GitHub API 与设置查询）：`has_pages=true`、`pages.build_type=workflow`、`has_issues=true`、`has_discussions=false`、`has_projects=false`、`has_wiki=false`、`topics=[]`；`good first issue` 标签存在，但当前 Issue 数为 0。
 
@@ -85,7 +85,8 @@ git remote -v                   # origin https://github.com/songlitu324-star/exp
 - [x] 分享卡有 DEMO 水印、“仅含演示数据”标签与“演示数据 · 高风险示例”；导出 PNG 成功（桌面 1,457,047 字节 / 移动 1,454,056 字节）
 - [x] Console 无 CSP 报错（`consoleIssues=[]`、`pageErrors=[]`）
 
-> 证据：2026-12-31 `smoke-online.mjs` 经本机代理对 <https://songlitu324-star.github.io/exposure-radar/> 执行桌面 1440×980 与移动 390×844（DPR2）验收：HTTP 200；标题“暴露面雷达 · 静态演示”；报告 92/100 严重、7 个泄露来源 / 14 条泄露记录 / 10 类暴露信息 / 2 处公开资料痕迹、4 个发现、3 项今日行动、6 项后续计划；返回首页 hash 清空；`scrollWidth === innerWidth`；Escape 关闭分享卡成功。
+> 证据：2026-12-31 `smoke-online.mjs` 经本机代理对 <https://songlitu324-star.github.io/exposure-radar/> 执行桌面 1440×980 与移动 390×844（DPR2）验收：HTTP 200；标题“暴露面雷达 · 静态演示”；报告 92/100 严重、7 个泄露来源 / 14 条泄露记录 / 10 类暴露信息 / 2 处公开资料痕迹、4 个发现、3 项今日行动、6 项后续计划；返回首页 hash 清空；`scrollWidth === innerWidth`；Escape 关闭分享卡成功。  
+> v0.2 线上验收（2027-01-01，commit `bc6e191`）：Pages run `#52996600625` 成功后，`smoke-online.mjs` 对 `/` 桌面/移动端复测通过（HTTP 200、0 个输入控件、92/100、4 个发现、3 项今日行动、体检 AI 真实验证文案保留、旧待验证文案不存在、0 外部请求、0 console error）；新增 `smoke-online-v02.mjs` 对 `/check.html` 桌面 1440×980 与移动 390×844（DPR2）验收通过（HTTP 200、标题“骗术雷达离线版 · 暴露面雷达”、CSP `connect-src 'none'`、`Referrer-Policy: no-referrer`、仿冒银行链接示例 100/100 高度可疑、5 项发现、1 个不可点击的 `bank-refund-login.example.invalid` 链接、AI 区 0 个输入且仅 1 个禁用按钮、明示“本页只做离线规则鉴别”以及“骗术雷达 AI 的真实成功调用仍待验证”、Markdown 导出 4,556 字节成功、无外部/失败请求、无 console/page error、无横向溢出、移动端 `scrollY=0`）。
 
 ## 3. 本地发布前验证（已执行与待执行）
 
@@ -102,12 +103,12 @@ git remote -v                   # origin https://github.com/songlitu324-star/exp
 - [x] 本地 A 体检回归：演示报告 `demo-report-0001` 导出 MD/JSON/PNG；AI 空 Key 校验、模态框焦点/滚动锁定、移动端 `scrollY=0`；真实零 Key 扫描按设计 `partial` 并如实标注不可用源（v0.1 已测）。
 - [x] 素材：01–07 已重拍（含 v0.2 入口/状态），08–13 为 v0.2 新增；全部虚构数据；`demo.gif`/社交预览/修复前后图仍为 v0.1 A 画面且已注明。
 - [x] **真实 DeepSeek 端到端成功调用（仅体检 AI，2026-12-31）**：维护者在本机页面填入自己的 Key 并点击生成，页面正常显示“AI 生成 · `deepseek-chat`”的总述、风险要点与行动建议；Key 未以明文写入仓库或素材。只验证成功路径，错误分支仍主要由模拟测试覆盖。**骗术雷达消息 AI 的真实成功调用尚未验证。**
+- [x] **v0.2 远端部署与线上验收（2027-01-01）**：`bc6e191` 已推送，CI run `#52996600605` 与 Pages run `#52996600625` 成功；线上 `https://songlitu324-star.github.io/exposure-radar/` 与 `/check.html` 在桌面 1440×980、移动 390×844（DPR2）复测通过（详见 2.3 证据）。
 
 ### 仍需维护者本机执行
 
 - [ ] 在本机分别冒烟 `pnpm dev` 与 `pnpm start`（历史已测生产模式与 E2E；开发双进程模式尚未复测）。
 - [x] 2026-12-31 首次提交与 2026-12-31 文档同步前已人工检查 `git status` 与暂存清单：103 个首次提交文件中没有 `.env`、临时脚本、临时 Key、真实个人报告或未脱敏截图。
-- [ ] v0.2 变更提交、推送到 `main`，等待 CI/Pages 重新部署，并线上验收 `/` 与 `/check.html` 双入口（完成后在此记录 run 链接与验收结果）。
 - [ ] 如希望骗术雷达消息 AI 对外宣称真实验证：维护者需自行用 Key 在本机手动调用一次，确认结果可用后仅声明成功路径；否则保持“仅模拟测试，真实成功调用待验证”。
 
 ### 本地验证命令（最终一轮）
@@ -144,7 +145,7 @@ pnpm demo
 
 ### T-0（发布当天）
 
-- [ ] 发布 GitHub Release（标签 `v0.1.0`；备注说明预发布性质、AI 验证状态、已知限制；不要宣称已发布 npm 包，当前未发布）。
+- [ ] 发布 GitHub Release（标签 `v0.2.0`；备注说明预发布性质、AI 验证状态、已知限制；不要宣称已发布 npm 包，当前未发布）。
 - [ ] 在 V2EX、即刻、少数派/知乎（择一长文）、小红书/ B 站（可选视频，可直接用 GIF 或录屏重剪）发布；建议先中文社区，间隔数小时再海外社区，避免同一模板刷屏。
 - [ ] 海外：Show HN（在线至少 1–2 小时回复评论）、Reddit r/privacy 与 r/selfhosted（先读版规，接受自荐限制；不要同时重复贴相同文案）。
 - [ ] 提交到适合的开源清单/周刊（HelloGitHub、awesome-privacy、awesome-selfhosted、awesome-security 等）；**逐个项目按其贡献规则提 PR**，不要群发垃圾邮件。

@@ -24,13 +24,14 @@
 - 离线页 AI 区为纯说明（不含 Key 输入/模型调用）；本地 Web 消息 AI 需手动点击并有 Key 校验；静态页 E2E 要求“仅一个禁用按钮、无生成结果”。
 - 修复本地 Web 移动端进入报告后停在半页的问题：消息报告切换使用 `useLayoutEffect` 立即 `scrollToTop({behavior:"instant"})`，390×844 下实测 `scrollY=0`。
 - A 体检 AI 真实成功调用验证与状态更新仅适用于体检 AI；本轮没有执行或伪造骗术雷达消息 AI 的真实成功调用。
+- **远端上线（2027-01-01）**：v0.2 提交 `bc6e191` 已推送到 `main`；GitHub Actions CI run `#52996600605` 与 Pages run `#52996600625` 均成功；线上 `/` 与 `/check.html` 在桌面 1440×980 与移动 390×844（DPR2）验收通过（B 离线报告 100/100、5 项发现、1 个不可点击链接、AI 区仅 1 个禁用按钮、MD 导出成功、无外部/失败请求与 console/page error；A 快照仍为 92/100 且体检 AI 状态正确）。
 
 ### Known limitations
 
 - **骗术雷达消息 AI 真实状态**：仅通过模拟测试；真实 DeepSeek 成功调用尚待维护者使用自己的 Key 手动验证。对外文案不得将其写为“已验证/真实可用”。
 - 骗术雷达基于文字特征，不识别图片/语音/视频/二维码；不访问链接，不验证身份/号码/域名真实归属；可能误报或漏报，报告中的 `unknown` 仅表示信息不足，不代表安全。
 - 本地 API 无鉴权、无速率限制，只应监听回环地址；不要把 4318 暴露到公网/共享网络。离线页首次加载静态资源仍来自 GitHub Pages，托管平台按规则记录常规访问日志。
-- `demo.gif`、`social-preview.png`、`before-after-1280x640.png` 仍为 v0.1 A 画面，未伪造为 v0.2 新界面；Pages 线上 v0.2（含 `check.html`）以推送后的部署验收记录为准。
+- `demo.gif`、`social-preview.png`、`before-after-1280x640.png` 仍为 v0.1 A 画面，未伪造为 v0.2 新界面；Pages 线上 v0.2（含 `check.html`）已于 2027-01-01 验收（commit `bc6e191`，CI/Pages runs 见上）。
 - 仍需维护者手动执行：`pnpm dev` 双进程与 `pnpm start` 冒烟、社交平台发帖、GitHub Release、npm 发布/Git tag；仓库 Topics、Social preview、Private vulnerability reporting、分支保护与 GOOD_FIRST_ISSUES 中 Issue 的创建。
 
 ## [0.1.0] — 2026-12-30（预发布，尚未打包发布）

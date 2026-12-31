@@ -98,6 +98,6 @@ Primary assets are the user's raw identifiers (email, password, usernames, API k
 - [x] 2026-12-31 运行 `pnpm audit --audit-level high`：exit 0，`No known vulnerabilities found`。
 - [x] 确认 GitHub Pages 已启用（2026-12-31 部署成功）、仓库 Description 与 Website 已设置；首次提交的 103 个文件中未包含 `.env`、真实 Key 或个人数据。
 - [ ] 仓库 Topics、Social preview、Private vulnerability reporting 与分支保护尚未设置；`docs/GOOD_FIRST_ISSUES.md` 中的 Issue 尚未创建。
-- [ ] v0.2 变更提交推送、CI/Pages 成功与线上 `/check.html` 双入口验收（完成后更新记录）。
+- [x] 2027-01-01 v0.2 提交 `bc6e191` 已推送 `main`；CI run `#52996600605` 与 Pages run `#52996600625` 成功；线上 `/` 与 `/check.html` 在桌面/移动端验收通过（HTTP 200、双入口无外部/失败请求、无 console/page error、无横向溢出，B 报告 100/100 与 5 项发现正确，B 消息 AI 仍未写为已验证）。
 
-最后更新：2026-12-31 · 适用版本 v0.2.0（含 v0.1.0 历史基线）
+最后更新：2027-01-01 · 适用版本 v0.2.0（含 v0.1.0 历史基线）

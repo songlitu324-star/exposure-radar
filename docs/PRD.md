@@ -1,8 +1,8 @@
 # 暴露面雷达（exposure-radar）产品需求文档
 
 > 版本：v0.2（预发布；保留 v0.1 基线章节）  
-> 更新日期：2026-12-31  
-> 状态：v0.1 第 1–5 步均已实施并上线；v0.2 新增「骗术雷达」（本地 Web + 真正离线页 + CLI/API），本地类型检查、13 个测试文件 109 项测试、构建、120 项静态审计及桌面/移动 E2E 已通过；v0.2 的提交推送与 Pages 双入口线上验收见第 16 节与 `docs/LAUNCH_PLAYBOOK.md`。**AI 状态须区分：体检 AI 已于 2026-12-31 由维护者本机完成真实 DeepSeek API 成功调用验证；骗术雷达消息 AI 目前仅通过模拟测试，真实成功调用仍待验证。**<br>
+> 更新日期：2027-01-01  
+> 状态：v0.1 第 1–5 步均已实施并上线；v0.2 新增「骗术雷达」（本地 Web + 真正离线页 + CLI/API），本地类型检查、13 个测试文件 109 项测试、构建、120 项静态审计及桌面/移动 E2E 已通过；v0.2 已提交推送（`bc6e191`），CI 与 Pages 部署成功，线上 `/` 与 `/check.html` 双入口验收通过（见 16.7 与 `docs/LAUNCH_PLAYBOOK.md`）。**AI 状态须区分：体检 AI 已于 2026-12-31 由维护者本机完成真实 DeepSeek API 成功调用验证；骗术雷达消息 AI 目前仅通过模拟测试，真实成功调用仍待验证。**<br>
 > 许可证：MIT
 
 ## 1. 产品概述
@@ -385,7 +385,7 @@ F:\个人ai安全防护助手
 - 前端 React 自动转义，不渲染 HTML/Markdown，不使用 `dangerouslySetInnerHTML`；输入长度与请求体上限双重限制；Zod 严格校验；错误回显不回传原始敏感内容。
 - 详细数据流、发送字段与威胁项见 `docs/PRIVACY.md`、`docs/THREAT_MODEL.md`。
 
-### 16.7 验证与验收记录（v0.2，本地）
+### 16.7 验证与验收记录（v0.2，本地与线上）
 
 - `pnpm typecheck` 通过；`pnpm test` **13 个测试文件、109 项测试**全部通过（其中 B 核心新增消息引擎/链接/呈现/AI 白名单测试，CLI 新增消息渲染与 Server 测试；A 原有 65 项测试保持通过）。
 - `pnpm build` 与 `pnpm --filter @exposure-radar/web build:demo` 构建成功；`node scripts/verify-static-demo.mjs` 输出 **120 项检查，0 失败**。
@@ -395,7 +395,8 @@ F:\个人ai安全防护助手
   - 离线 `check.html`：CSP `connect-src 'none'`、零外部请求、0 个真实输入/Key 控件、仅一个禁用的生成按钮、无 AI 结果、正常示例 0 分/unknown 提示、MD/JSON 导出、与 `index.html` 双向链接；
   - 既有只读静态演示 `index.html` 回归通过：演示报告 92、AI 按钮禁用、分享卡 DEMO 水印、无外部请求/无 console error、移动端无横向溢出。
 - 素材：`docs/assets/` 新增 `08-scam-workbench.png`、`09-scam-report.png`、`10-offline-tool.png`、`11-offline-report.png`、`12-mobile-scam-workbench.png`、`13-mobile-scam-report.png`；并刷新 A 的 01–07 截图。`demo.gif`、`social-preview.png`、`before-after-1280x640.png` 仍为 v0.1 A 画面，如后续更新须保持事实一致。
-- **尚未完成**：v0.2 变更提交推送、CI/Pages 新部署与线上 `/check.html` 双入口验收（完成后在此补充记录）；B 消息 AI 真实 DeepSeek 成功调用仍待验证。
+- **远端上线与线上验收（2027-01-01 00:08–00:11，Asia/Shanghai）**：v0.2 提交 `bc6e191` 已推送 `main`；GitHub Actions CI run `#52996600605`（<https://github.com/songlitu324-star/exposure-radar/actions/runs/52996600605>）与 Pages run `#52996600625`（<https://github.com/songlitu324-star/exposure-radar/actions/runs/52996600625>）均成功。线上双入口 <https://songlitu324-star.github.io/exposure-radar/> 与 <https://songlitu324-star.github.io/exposure-radar/check.html> 均返回 HTTP 200，并用无头 Edge/Playwright 在 1440×980 与 390×844（DPR2）验收：A 只读快照仍为 92/100，AI 禁用且展示 2026-12-31 体检 AI 验证状态；B 离线页“仿冒银行链接”示例 100/100 高度可疑、5 项发现、1 个不可点击的 `.invalid` 域名、AI 区 0 个输入且仅 1 个禁用按钮、Markdown 导出 4,556 字节成功；两入口均无外部请求、无失败请求、无 console/page error、无横向溢出，移动端报告 `scrollY=0`。
+- **仍待验证**：B 消息 AI 真实 DeepSeek 成功调用；GIF、社交预览与修复前后示意仍为 v0.1 A 画面，未冒充 v0.2。
 
 ### 16.8 已知限制与后续方向
 
