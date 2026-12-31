@@ -228,12 +228,12 @@ pnpm fixture:demo         # 由 performDemoScan() 重新生成静态演示 fixtu
 - **核心引擎**：`packages/core` 不依赖具体 UI；所有外部请求可注入 `fetchImpl`，测试覆盖输入校验、各数据源成功/降级、评分与行动排序、AI 字段白名单与错误映射、Markdown/CLI 渲染与换行；骗术雷达含 18 条消息规则、链接静态词法检查、7 个虚构示例与消息 AI 白名单/错误映射测试。
 - **CLI / 本地服务**：`apps/cli` 使用 Node 原生 HTTP 服务，仅监听 `127.0.0.1`；响应带 CSP、`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`；请求体上限 1MB，非只读 API 请求校验 Origin（仅允许本机页面），且不发送 CORS 许可头。v0.2 新增 `/api/message/check`、`/api/message/ai/explain` API 与 `check-message` 子命令（支持文本参数或 stdin）。
 - **CI**：`.github/workflows/ci.yml` 在 push/PR 时运行安装、类型检查、测试、构建与静态产物审计（同时检查只读演示快照与离线骗术雷达页）。
-- **GitHub Pages**：`.github/workflows/pages.yml` 仅构建并部署 `apps/web/dist-demo`，包含只读体检快照（根页）与离线骗术雷达（`/check.html`）；2026-12-31 已启用（Source 为 GitHub Actions），线上入口为 <https://songlitu324-star.github.io/exposure-radar/> 与 <https://songlitu324-star.github.io/exposure-radar/check.html>。v0.2 首次上线后需重新验收更新后的 Pages 产物。
+- **GitHub Pages**：`.github/workflows/pages.yml` 仅构建并部署 `apps/web/dist-demo`，包含只读体检快照（根页）与离线骗术雷达（`/check.html`）；2026-12-31 已启用（Source 为 GitHub Actions），线上入口为 <https://songlitu324-star.github.io/exposure-radar/> 与 <https://songlitu324-star.github.io/exposure-radar/check.html>。v0.2 已于 2027-01-01 完成 CI/Pages 部署及线上桌面、移动端双入口验收。
 - **真实 AI 调用**：2026-12-31 已由维护者在本地使用自己的 DeepSeek Key 完成一次体检 AI 的真实 `deepseek-chat` 成功调用；错误、限流与超时分支仍主要由模拟测试覆盖。**骗术雷达 AI 的真实成功调用尚未验证，当前只有模拟测试覆盖。**
 
 ## 素材与传播
 
-- 静态演示与 v0.2 截图（共 13 张：体检 7 张、骗术雷达新增 6 张 08–13）、分享卡（3:4 与 9:16）、社交预览图（1280×640）、修复前后对比图（1280×640）与 15 秒 GIF 位于 [`docs/assets/`](./docs/assets/)。其中 GIF 与社交预览仍为 v0.1 体检演示画面，v0.2 骗术雷达请看 `08`–`13` 截图。
+- 静态演示与 v0.2 截图（共 13 张：体检 7 张、骗术雷达新增 6 张 08–13）、分享卡（3:4 与 9:16）、社交预览图（1280×640）、修复前后对比图（1280×640）与 15 秒 GIF 位于 [`docs/assets/`](./docs/assets/)。GIF 与社交预览均已更新至 v0.2：GIF 依次展示首页、骗术雷达工作台、本地规则报告、真离线页、AI 边界与体检分享卡；社交预览使用骗术雷达 100/100 示例；修复前后图仍只说明体检评分，不代表消息规则或自动复测。
 - 素材中的截图来自真实页面与内置虚构数据；分享卡固定带 `DEMO` 水印与“仅含演示数据”标签，不包含用户名、原始邮箱、AI 解读或证据原文。
 - 发布渠道、标题、检查清单与仍需手动执行的发布步骤见 [发布手册](./docs/LAUNCH_PLAYBOOK.md)。
 

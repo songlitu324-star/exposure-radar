@@ -307,7 +307,7 @@ F:\个人ai安全防护助手
 - 静态演示页独立入口构建成功：`apps/web/dist-demo/index.html` 使用 `/exposure-radar/` 基路径；CSP `connect-src 'none'`；已由 `finalizeDemoEntry` 将 `demo.html` 重命名为 `index.html`。
 - `scripts/verify-static-demo.mjs` 审计通过（60 项检查，0 失败）：fixture 与 `performDemoScan()` 一致（92/100 严重、7/14/10/2、5 正常 + 1 跳过、`ai: null`、4 findings、9 actions）；产物无 `/api/` 与 Key 输入标识、无原始演示标识符或真实 Key 样式字符串，且包含 2026-12-31 真实调用验证状态、不再包含“真实调用待验证”旧文案。
 - 无头浏览器实测静态演示页（1440×900 与 390×844）：无外部请求、无控制台/页面错误、无横向溢出；无真实输入控件；AI 按钮禁用且不展示生成结果；分享卡带 `DEMO` 水印与“仅含演示数据”；PNG 导出成功。
-- 素材：`docs/assets/` 已落盘 Logo、7 张截图、1280×720/15.0s/25 帧/约 3.67MB（3,852,922 字节）GIF、1280×640 社交预览与修复前后示意、1080×1440 与 1080×1920 演示分享卡；全部来自内置虚构数据，并已按最新 AI 隐私与验证状态文案重生成复核。
+- 素材（v0.1 当时规格）：`docs/assets/` 已落盘 Logo、7 张截图、1280×720/15.0s/25 帧/约 3.67MB（3,852,922 字节）GIF、1280×640 社交预览与修复前后示意、1080×1440 与 1080×1920 演示分享卡；全部来自内置虚构数据，并已按最新 AI 隐私与验证状态文案重生成复核。v0.2 已统一重生成演示素材，当前规格见 16.7。
 - 文案与语义：风险指数统一为“越高越危险”；Before 92/100 严重 → After **18/100 较低（示意）**；明确不自动复测降分；AI 仅手动触发、发送字段含打码邮箱；已于 2026-12-31 完成真实 DeepSeek API 端到端成功调用验证（模型 `deepseek-chat`，维护者本机手动验证）；README/PRIVACY/THREAT_MODEL 对本地优先与离线的区别一致。
 - 中英文 README 命名：`README.md`（中文默认）互链 `README.en.md`；GitHub 账号与链接使用 `songlitu324-star/exposure-radar`，不包含任何用户名占位符。
 - 依赖审计：2026-12-31 执行 `pnpm audit --audit-level high`，退出码 0，输出 `No known vulnerabilities found`。
@@ -394,9 +394,9 @@ F:\个人ai安全防护助手
   - 本地 B `/#scam`：空提交校验、7 个示例、冒充公检法示例 100/100 高度可疑（6 项发现、3 项停手 + 3 项核实/应急）、链接示例 1 个不可点击 `.invalid` 域名、正常验证码 0 分/低风险、信息不足 unknown、AI 空 Key 校验、MD/JSON 导出、桌面与移动端布局及 `scrollY=0`；
   - 离线 `check.html`：CSP `connect-src 'none'`、零外部请求、0 个真实输入/Key 控件、仅一个禁用的生成按钮、无 AI 结果、正常示例 0 分/unknown 提示、MD/JSON 导出、与 `index.html` 双向链接；
   - 既有只读静态演示 `index.html` 回归通过：演示报告 92、AI 按钮禁用、分享卡 DEMO 水印、无外部请求/无 console error、移动端无横向溢出。
-- 素材：`docs/assets/` 新增 `08-scam-workbench.png`、`09-scam-report.png`、`10-offline-tool.png`、`11-offline-report.png`、`12-mobile-scam-workbench.png`、`13-mobile-scam-report.png`；并刷新 A 的 01–07 截图。`demo.gif`、`social-preview.png`、`before-after-1280x640.png` 仍为 v0.1 A 画面，如后续更新须保持事实一致。
+- 素材：`docs/assets/` 新增 `08-scam-workbench.png`、`09-scam-report.png`、`10-offline-tool.png`、`11-offline-report.png`、`12-mobile-scam-workbench.png`、`13-mobile-scam-report.png`；并刷新 A 的 01–07 截图。演示 GIF、社交预览、修复前后图与分享卡也已统一更新至 v0.2：`demo.gif` 为 1280×720、15.0s、10fps 时间轴、21 个编码帧（相同画面合并延时）、255 色、3,025,589 字节，含首页、骗术雷达工作台、本地规则报告、真离线页、AI 边界、体检分享卡 6 个场景；`social-preview.png` 为 1280×640，主视觉为骗术雷达 100/100 示例并标 v0.2；`before-after-1280x640.png` 标 `v0.2.0`，仍只说明体检评分 92→18（示意）与不自动复测；两张分享卡重生成并标 `v0.2.0`。以上全部来自内置虚构示例，不含真实用户数据或 AI 生成结果；GIF 的 AI 场景只展示手动触发/字段白名单/脱敏说明。
 - **远端上线与线上验收（2027-01-01 00:08–00:11，Asia/Shanghai）**：v0.2 提交 `bc6e191` 已推送 `main`；GitHub Actions CI run `#52996600605`（<https://github.com/songlitu324-star/exposure-radar/actions/runs/52996600605>）与 Pages run `#52996600625`（<https://github.com/songlitu324-star/exposure-radar/actions/runs/52996600625>）均成功。线上双入口 <https://songlitu324-star.github.io/exposure-radar/> 与 <https://songlitu324-star.github.io/exposure-radar/check.html> 均返回 HTTP 200，并用无头 Edge/Playwright 在 1440×980 与 390×844（DPR2）验收：A 只读快照仍为 92/100，AI 禁用且展示 2026-12-31 体检 AI 验证状态；B 离线页“仿冒银行链接”示例 100/100 高度可疑、5 项发现、1 个不可点击的 `.invalid` 域名、AI 区 0 个输入且仅 1 个禁用按钮、Markdown 导出 4,556 字节成功；两入口均无外部请求、无失败请求、无 console/page error、无横向溢出，移动端报告 `scrollY=0`。
-- **仍待验证**：B 消息 AI 真实 DeepSeek 成功调用；GIF、社交预览与修复前后示意仍为 v0.1 A 画面，未冒充 v0.2。
+- **仍待验证**：B 消息 AI 真实 DeepSeek 成功调用（仅通过模拟测试；不影响本地规则、真离线页与线上功能验收）。
 
 ### 16.8 已知限制与后续方向
 

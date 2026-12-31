@@ -15,7 +15,7 @@
 - **真正离线页（`check.html`）**：独立入口将纯规则 `analyzeMessage` 直接打进浏览器，不使用本地 API、Key 输入或模型；CSP `connect-src 'none'`、零网络请求；与只读演示 `index.html` 双向链接，明示“未命中不等于安全”。
 - **静态演示双入口**：`apps/web/vite.config.ts` 配置 `demo.html`（A 只读演示）与 `check.html`（B 离线工具）；构建后 `demo.html` 重命名为 `index.html`；两者共享视觉资源但只加载各自所需组件。
 - **测试与审计**：新增消息引擎、URL 静态检查、消息呈现、消息 AI 白名单与 CLI/Server 测试；总测试 **13 个文件、109 项**全部通过；`scripts/verify-static-demo.mjs` 升级为双入口审计（**120 项检查**）；离线页/本地页 E2E 实测无外部请求、无 console/page error。
-- **素材**：新增 `docs/assets/08-scam-workbench.png`、`09-scam-report.png`、`10-offline-tool.png`、`11-offline-report.png`、`12-mobile-scam-workbench.png`、`13-mobile-scam-report.png`；重拍 `01-home.png`、`02-report-overview.png`、`03-top3-actions.png`、`04-ai-redacted.png`、`05-share-card.png`、`06-mobile-home.png`、`07-mobile-report.png` 以包含 v0.2 入口/状态；全部使用虚构数据。
+- **素材**：新增 `docs/assets/08-scam-workbench.png`、`09-scam-report.png`、`10-offline-tool.png`、`11-offline-report.png`、`12-mobile-scam-workbench.png`、`13-mobile-scam-report.png`；重拍 `01-home.png`、`02-report-overview.png`、`03-top3-actions.png`、`04-ai-redacted.png`、`05-share-card.png`、`06-mobile-home.png`、`07-mobile-report.png` 以包含 v0.2 入口/状态；并同步更新 `demo.gif`、`social-preview.png`、`before-after-1280x640.png` 与两张演示分享卡（版本标记 `v0.2.0`）；截图与 GIF 示例全部使用内置虚构数据。
 - **文档**：中英文 README、PRD、PRIVACY、THREAT_MODEL、SECURITY、CONTRIBUTING、LAUNCH_PLAYBOOK、GOOD_FIRST_ISSUES 与本文件同步 v0.2 范围、数据流、AI 状态与限制；明确区分“体检 AI 已真实验证 / 骗术雷达消息 AI 仍待真实成功验证”。
 
 ### Changed
@@ -25,13 +25,13 @@
 - 修复本地 Web 移动端进入报告后停在半页的问题：消息报告切换使用 `useLayoutEffect` 立即 `scrollToTop({behavior:"instant"})`，390×844 下实测 `scrollY=0`。
 - A 体检 AI 真实成功调用验证与状态更新仅适用于体检 AI；本轮没有执行或伪造骗术雷达消息 AI 的真实成功调用。
 - **远端上线（2027-01-01）**：v0.2 提交 `bc6e191` 已推送到 `main`；GitHub Actions CI run `#52996600605` 与 Pages run `#52996600625` 均成功；线上 `/` 与 `/check.html` 在桌面 1440×980 与移动 390×844（DPR2）验收通过（B 离线报告 100/100、5 项发现、1 个不可点击链接、AI 区仅 1 个禁用按钮、MD 导出成功、无外部/失败请求与 console/page error；A 快照仍为 92/100 且体检 AI 状态正确）。
+- **演示素材统一至 v0.2（2027-01-01）**：重生成 `demo.gif`（1280×720、15.0s、10fps 时间轴、21 个编码帧、255 色、3,025,589 字节，6 个场景）；更新 `social-preview.png`（1280×640，主视觉为骗术雷达 100/100 示例，文案标明 v0.2）；更新 `before-after-1280x640.png` 为 `v0.2.0` 标记（仍仅展示体检评分示意）；重生成两张 `share-card-demo-*.png` 并标记 `v0.2.0`；全部来自内置虚构示例，不含真实用户数据或 AI 生成结果。
 
 ### Known limitations
 
 - **骗术雷达消息 AI 真实状态**：仅通过模拟测试；真实 DeepSeek 成功调用尚待维护者使用自己的 Key 手动验证。对外文案不得将其写为“已验证/真实可用”。
 - 骗术雷达基于文字特征，不识别图片/语音/视频/二维码；不访问链接，不验证身份/号码/域名真实归属；可能误报或漏报，报告中的 `unknown` 仅表示信息不足，不代表安全。
 - 本地 API 无鉴权、无速率限制，只应监听回环地址；不要把 4318 暴露到公网/共享网络。离线页首次加载静态资源仍来自 GitHub Pages，托管平台按规则记录常规访问日志。
-- `demo.gif`、`social-preview.png`、`before-after-1280x640.png` 仍为 v0.1 A 画面，未伪造为 v0.2 新界面；Pages 线上 v0.2（含 `check.html`）已于 2027-01-01 验收（commit `bc6e191`，CI/Pages runs 见上）。
 - 仍需维护者手动执行：`pnpm dev` 双进程与 `pnpm start` 冒烟、社交平台发帖、GitHub Release、npm 发布/Git tag；仓库 Topics、Social preview、Private vulnerability reporting、分支保护与 GOOD_FIRST_ISSUES 中 Issue 的创建。
 
 ## [0.1.0] — 2026-12-30（预发布，尚未打包发布）
