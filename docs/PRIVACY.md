@@ -1,11 +1,11 @@
 # 隐私与数据边界（Privacy）
 
-> 适用范围：暴露面雷达 v0.1.0（本地 Web + CLI）。  
+> 适用范围：暴露面雷达 v0.1.0（本地 Web + CLI）与 v0.2.0（新增「骗术雷达」）。  
 > 一句话：**本地优先，不等于完全离线。** 数据不经过我们的云端，但查询公开数据源时，必要的标识符会直接发送给对应的第三方。
 
 ## English summary
 
-Exposure Radar is local-first: there is no project-operated backend, account system, telemetry, or analytics. The enabled upstream providers (LeakCheck, XposedOrNot, optional HIBP, Pwned Passwords, Gravatar, GitHub) receive only the identifier required for that lookup, as listed in the table below. The optional DeepSeek explanation is sent **only after an explicit user click**, from the local service, and contains a masked email plus a whitelisted structured summary — never the raw email, usernames, password, full hash, breach source names, raw evidence, or API keys. The static demo runs read-only with built-in fictional data and a `connect-src 'none'` CSP. Reports stay in browser page memory; the local server stores no database and does not log request contents. "Local-first" does not mean fully offline: upstream queries still contact third parties. For full details, use the Chinese sections below or open an issue.
+Exposure Radar is local-first: there is no project-operated backend, account system, telemetry, or analytics. The enabled upstream providers (LeakCheck, XposedOrNot, optional HIBP, Pwned Passwords, Gravatar, GitHub) receive only the identifier required for that lookup, as listed in the table below. The optional DeepSeek explanation is sent **only after an explicit user click**, from the local service, and contains a masked email plus a whitelisted structured summary — never the raw email, usernames, password, full hash, breach source names, raw evidence, or API keys. v0.2 adds **Scam Radar**: pasted message text is analyzed either by the loopback rule service (`/#scam`) or entirely inside the browser (`check.html`, where the rule engine is bundled and `connect-src 'none'` blocks all network requests). It never opens links, never queries phone/social databases, and its optional message-AI request sends only a whitelisted summary (risk level/score/labels, channel, claimed identity, counts, finding categories/severity/titles/score impacts, and action titles) — never the original message, evidence excerpts, full domains/URLs, or API keys. The real DeepSeek success call was verified for the exposure-check AI on 2026-12-31; the Scam Radar message-AI real success path is still pending real verification. The static demo and offline page run read-only with built-in fictional data or local rules and a `connect-src 'none'` CSP. Reports stay in browser page memory; the local server stores no database and does not log request contents. "Local-first" does not mean fully offline: upstream queries still contact third parties. For full details, use the Chinese sections below or open an issue.
 
 ## 1. 核心承诺
 
@@ -30,12 +30,20 @@ Exposure Radar is local-first: there is no project-operated backend, account sys
 - `--check-password` 以交互方式读取密码，不回显、不进入命令历史；只把 SHA-1 大写哈希的前 5 位发给 Pwned Passwords，返回的后缀哈希在本地比对，报告只存命中次数。
 - `--ai` 同样只发送字段白名单内的摘要；Key 建议通过 `HIBP_API_KEY` / `DEEPSEEK_API_KEY` 环境变量提供，不建议写进命令行参数。
 
-### 静态演示页（GitHub Pages，2026-12-31 已上线）
+### 骗术雷达（v0.2）：本地 Web 与离线页
+
+- **本地 Web（`/#scam`）**：你粘贴的可疑消息原文、来源渠道与对方自称仅发送到当前本机 `127.0.0.1:4318` 的规则接口；本地服务只在内存中分析，不写日志、不写数据库、不落盘。报告只保存在当前页面内存，刷新或关闭即消失；刷新后不会保留输入或报告。
+- **离线页（`check.html`）**：纯确定性规则引擎（`analyzeMessage` 等）直接打包进浏览器，不包含真实扫描 API 客户端、`AiSection`、Key 输入或模型调用；CSP 设置 `connect-src 'none'`，页面运行时不发起网络请求。消息文本只存在于当前标签页内存，刷新即清空。
+- **链接只做字面分析**：不点击、不访问、不抓取、不解析消息里的任何链接或二维码；只提取并展示域名/URL 字面特征，域名以不可点击文本显示，不查询手机号、账号或社工库。
+- **导出的消息报告**：Markdown/JSON 只在用户主动点击后由浏览器本地生成；可能包含命中的原文片段与链接字面量，请自行保管。
+
+### 静态演示页与离线页（GitHub Pages，2026-12-31 已上线）
 
 - 部署在 GitHub Pages 的页面是独立构建产物，只读取构建期生成的虚构 fixture（`apps/web/src/fixtures/demo-report.json`）。
 - 不包含真实扫描 API 客户端、`HomePage` 表单、`AiSection` Key 输入框或真实查询逻辑；不提供任何可提交真实标识符的表单控件，报告页仅保留用于标记进度的勾选框（只存当前页面内存），AI 面板按钮为禁用状态。
 - 页面 CSP 设置 `connect-src 'none'`，浏览器禁止页面发起任何网络请求（包括 fetch/XHR/WebSocket）；审计脚本 `scripts/verify-static-demo.mjs` 会检查构建产物中不存在 `/api/scan`、`/api/ai/explain`、`/api/config`、`/api/demo` 等字符串。
 - 页面只读取构建产物内的数据，不接收、不传输、不保存任何真实信息。演示中的勾选进度与导出只保存在当前标签页内存 / 下载目录。
+- 同一静态站点下的 `check.html` 是 v0.2 骗术雷达离线页：只加载内置规则引擎与展示组件，不包含 `api.ts`、`HomePage`、`AiSection` 或任何网络/模型调用；`scripts/verify-static-demo.mjs` 会分别审计只读演示入口与离线页的禁用字符串及 CSP。
 
 ## 3. 数据源 → 会发送什么
 
@@ -47,13 +55,15 @@ Exposure Radar is local-first: there is no project-operated backend, account sys
 | Pwned Passwords（`https://api.pwnedpasswords.com/range/{prefix}`） | 密码 UTF-8 的 SHA-1 大写哈希**前 5 位** | 仅当启用密码检测且输入了密码时；明文密码和完整哈希永不离开本机；返回的后缀在本地比对；请求头 `Add-Padding: true` |
 | Gravatar（`https://secure.gravatar.com/avatar/{md5}`） | 邮箱的小写去空格后的 **MD5 哈希** | 默认查询，可在“高级选项”中关闭；只判断是否返回公开头像/资料（HTTP 404 视为无）；报告不保存头像内容 |
 | GitHub REST API（`https://api.github.com/users/{username}`） | 你填写的**公开 GitHub 用户名** | 仅在填写用户名时查询，最多 3 个，可在高级选项中关闭；不使用 Token；报告只保存打码后的用户名和公开字段名称（如“真实姓名/所在地”），不保存字段原始值；受 GitHub 匿名限速（约 60 次/小时/IP）影响 |
+| 骗术雷达本地规则（v0.2） | 仅发送到本机 `127.0.0.1:4318` 或完全留在浏览器内（离线页） | **不查询任何第三方数据源**；不访问消息中的链接/二维码；不查询手机号/社工库；离线页无网络请求 |
+| DeepSeek Chat Completions（可选，骗术雷达，v0.2） | 消息风险等级/分数/标签、渠道、对方自称、统计、发现类别/严重度/标题/分值、行动标题 | **仅当你在本地 Web 消息报告页手动点击“生成 AI 鉴别解读”时**；**不发送**消息原文、证据片段、完整域名/URL、电话/验证码/密码、个人信息或 Key；离线页不调用模型 |
 | DeepSeek Chat Completions（`https://api.deepseek.com/chat/completions`） | 打码邮箱 + 字段白名单结构化摘要 | **仅当你手动点击“生成 AI 深度解读”或 CLI 使用 `--ai` 时**；见下一节 |
 
 > Browser 页面自身不直接访问上述第三方；以上请求由本地 Node 服务或 CLI 发出。上游服务能看到你的出口 IP 及请求时间，并适用各自的隐私政策与服务条款。
 
 ## 4. AI 解读（可选）
 
-**当前状态：已通过模拟测试，并于 2026-12-31 完成真实 DeepSeek API 端到端成功调用验证。** 维护者在本机页面使用自己的 Key 手动触发了生成（模型 `deepseek-chat`），页面正常显示 AI 总述、风险要点与行动建议；验证过程中的 Key 未以明文写入报告或仓库。自动化测试继续通过注入的模拟 `fetchImpl` 覆盖缺少 Key、401、402、429、上游错误、超时、非法 JSON、字段越界等分支，因此成功路径已真实验证，但所有错误分支仍以模拟测试为主。静态演示页与发布素材不调用模型、不展示已生成的 AI 解读结果，原因是只读静态设计，而非功能未验证。
+**当前状态（v0.2.0）：** 暴露面体检 AI 已通过模拟测试，并于 2026-12-31 由维护者在本机使用自己的 Key 手动完成真实 DeepSeek API 端到端成功调用验证（模型 `deepseek-chat`），页面正常显示 AI 总述、风险要点与行动建议；验证过程中的 Key 未以明文写入报告或仓库。**骗术雷达消息 AI 目前仅通过模拟测试，真实成功调用仍待验证。** 自动化测试通过注入的模拟 `fetchImpl` 覆盖缺少 Key、401、402、429、上游错误、超时、非法 JSON、字段越界等分支；A 体检 AI 成功路径已真实验证，错误分支仍以模拟测试为主；B 消息 AI 的真实成功路径尚未验证。静态演示页、离线页与发布素材不调用模型、不展示已生成的 AI 解读结果，原因是只读/离线设计，而非功能未验证。
 
 精确链路：
 
@@ -76,11 +86,20 @@ DeepSeek 返回内容会被 Zod 校验（总述、最多 6 条要点、最多 8 
 
 Key 处理：页面上填写的 Key 仅随请求发送到本机服务内存并转交 DeepSeek；不写入报告、不写入仓库、不进入服务器日志。推荐通过环境变量 `DEEPSEEK_API_KEY` 由本地服务读取。请勿在 Issue、群聊或截图中分享 Key。
 
+### 骗术雷达消息 AI（v0.2，可选）
+
+- **触发**：仅在本地 Web 消息报告页手动点击“生成 AI 鉴别解读”；`analyzeMessage` 的规则判定与离线页完全不调用模型。
+- **白名单**：`buildMessageAiPayload(report)` 只发送风险等级/分数/标签、来源渠道、对方自称、消息长度与数量统计、发现项的类别/严重度/标题/分值、行动项标题；**不发送**消息原文、证据片段、完整域名/URL、电话号码、验证码、密码、个人信息、日期或 API Key。
+- **提示注入防护**：模型输入不含消息原文与链接原文；系统提示将摘要视为不可信数据，模型输出必须为 JSON 并经 Zod 校验与长度/条数限制；模型不参与规则判定、风险分数或行动排序。
+- **状态**：当前仅通过模拟测试，真实 DeepSeek 成功调用仍待验证；若验证后状态变化，将同步更新 README、PRD、PRIVACY、THREAT_MODEL 与静态页面/审计文案。Key 处理方式与体检 AI 一致，不写入报告、仓库或日志。
+
 ## 5. 数据保留与删除
 
 - **Web 报告**：仅当前页面内存；刷新/关闭即清除。要删除已导出的文件，请删除你本机下载目录中的对应文件。
 - **CLI**：默认不落盘；`--out` 文件由你自行管理。
 - **本地服务**：不建立数据库，不持久化报告；进程重启不保留任何报告状态。`GET /api/health` 等接口不返回敏感内容。
+- **骗术雷达本地 Web**：输入文本、渠道、自称与报告仅在当前页面内存及一次本地请求中存在；刷新/关闭即清除。服务端不落盘、不写请求日志。
+- **骗术雷达离线页**：只在当前标签页内存中分析；关闭/刷新清除；不发送任何网络请求。
 - **静态演示页**：只包含固定虚构 fixture，且托管于 GitHub Pages；GitHub 可能按平台规则记录常规访问日志（如 IP），这不属于本工具的功能，也不受本仓库控制。
 - **DeepSeek**：调用后数据由 DeepSeek 按其隐私政策处理，本工具无法控制第三方保留策略。若不能接受该数据流，请保持 AI 关闭（默认）。
 
@@ -97,9 +116,12 @@ Key 处理：页面上填写的 Key 仅随请求发送到本机服务内存并�
 - 上游数据源可能变动、限速或阻止访问，结果可能不完整；工具会如实标注。
 - AI 解释仅是可选辅助，可能出错或受提示注入影响；系统提示要求忽略摘要内的指令且只输出 JSON，但最终结果仍须结合本地规则判断。
 - GitHub Pages 静态演示的“零网络请求”指页面运行时不发起应用网络请求；首次加载页面静态资源本身来自 GitHub Pages。
+- **骗术雷达**：基于文字特征的确定性规则，不能覆盖图片、语音、视频、二维码内容或上下文之外的社工手段；未命中规则不等于消息安全，信息不足时会标记为“无法评估”。它不访问链接，也不验证对方身份、号码归属或银行账户真实性。
+- **骗术雷达 AI 状态**：消息 AI 的真实成功调用仍待验证；AI 仅可作解释辅助，不能替代官方 App/电话核实、报警（110）或反诈专线（96110）等正式渠道。
+- **离线页**：规则引擎随页面静态资源下发；页面运行时不联网，但首次加载静态资源来自托管方，且规则更新需要重新部署页面。不要把真实密码、完整银行卡号等无关敏感信息粘贴到任何文本框中。
 
 ## 7. 变更与联系
 
 本政策随代码一起版本管理。若未来增加数据源、遥测或云端功能，将先在此文件与 README 数据源表中披露，并更新版本号。安全问题请按 [`SECURITY.md`](../SECURITY.md) 私下报告，不要公开张贴可利用细节。
 
-最后更新：2026-12-31 · 适用版本 v0.1.0
+最后更新：2026-12-31 · 适用版本 v0.2.0（含 v0.1.0 历史基线）

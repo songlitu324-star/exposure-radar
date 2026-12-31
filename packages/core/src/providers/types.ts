@@ -1,7 +1,7 @@
 import type { Attribution, SourceStatusValue } from "../schema";
 
 export const DEFAULT_TIMEOUT_MS = 10_000;
-export const DEFAULT_USER_AGENT = "exposure-radar/0.1.0 (local personal exposure check)";
+export const DEFAULT_USER_AGENT = "exposure-radar/0.2.0 (local personal exposure check)";
 
 export interface RequestOptions {
   fetchImpl?: typeof fetch;

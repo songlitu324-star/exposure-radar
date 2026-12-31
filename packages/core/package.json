@@ -1,6 +1,6 @@
 {
   "name": "@exposure-radar/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "暴露面雷达核心引擎：数据源适配、风险评分、脱敏与可选 AI 解读",
   "license": "MIT",
@@ -15,6 +15,10 @@
     "./presentation": {
       "types": "./src/presentation.ts",
       "default": "./src/presentation.ts"
+    },
+    "./message": {
+      "types": "./src/message/index.ts",
+      "default": "./src/message/index.ts"
     }
   },
   "scripts": {

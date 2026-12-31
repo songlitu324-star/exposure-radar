@@ -10,8 +10,12 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  analyzeMessage,
+  explainMessageWithDeepSeek,
   explainReportWithDeepSeek,
   InputValidationError,
+  messageAiRequestSchema,
+  messageCheckRequestSchema,
   performDemoScan,
   performScan,
   reportSchema,
@@ -27,6 +31,7 @@ export const MAX_BODY_BYTES = 1024 * 1024;
 export const WEB_DIST_DIR = fileURLToPath(new URL("../../web/dist", import.meta.url));
 
 export type ExplainReportFn = typeof explainReportWithDeepSeek;
+export type ExplainMessageFn = typeof explainMessageWithDeepSeek;
 
 export interface ServerOptions {
   port?: number;
@@ -37,6 +42,8 @@ export interface ServerOptions {
   providers?: Partial<ScanProviderSet>;
   /** 测试或嵌入时注入 AI 调用；正常 CLI 不传，使用真实 DeepSeek 调用。 */
   explainReport?: ExplainReportFn;
+  /** 测试或嵌入时注入“消息鉴别”的 AI 调用；正常 CLI 不传，使用真实 DeepSeek 调用。 */
+  explainMessage?: ExplainMessageFn;
 }
 
 export interface RunningServer {
@@ -51,6 +58,7 @@ interface RequestContext {
   webDistDir: string;
   providers?: Partial<ScanProviderSet>;
   explainReport: ExplainReportFn;
+  explainMessage: ExplainMessageFn;
 }
 
 const BASE_HEADERS = {
@@ -303,6 +311,49 @@ async function handleApi(
     return;
   }
 
+  if (route === "/api/message/check") {
+    if (method !== "POST") throw new HttpError(405, "请求方法不支持。");
+    const payload = await readJson(req);
+    const request = parseBody(messageCheckRequestSchema, payload);
+    try {
+      const report = analyzeMessage({
+        text: request.text,
+        ...(request.channel !== undefined ? { channel: request.channel } : {}),
+        ...(request.claimedIdentity !== undefined
+          ? { claimedIdentity: request.claimedIdentity }
+          : {})
+      });
+      sendJson(res, 200, report);
+    } catch (error) {
+      if (error instanceof InputValidationError) throw new HttpError(400, error.message);
+      throw error;
+    }
+    return;
+  }
+
+  if (route === "/api/ai/message-explain") {
+    if (method !== "POST") throw new HttpError(405, "请求方法不支持。");
+    const payload = await readJson(req);
+    const request = parseBody(messageAiRequestSchema, payload);
+    const apiKey = request.apiKey?.trim() || env.DEEPSEEK_API_KEY?.trim() || undefined;
+    const model = env.DEEPSEEK_MODEL?.trim() || undefined;
+    const result = await ctx.explainMessage(request.report, {
+      // 与体检 AI 路由一致：空字符串表示“本次请求没有可用 Key”，避免回退到无关 env。
+      apiKey: apiKey ?? "",
+      model: model ?? ""
+    });
+    if (!result.ok) {
+      sendJson(res, AI_ERROR_STATUS[result.code] ?? 502, {
+        ok: false,
+        error: result.error,
+        code: result.code
+      });
+      return;
+    }
+    sendJson(res, 200, { ok: true, explanation: result.explanation });
+    return;
+  }
+
   throw new HttpError(404, "接口不存在。");
 }
 
@@ -447,7 +498,8 @@ export async function startServer(options: ServerOptions = {}): Promise<RunningS
     env: options.env ?? process.env,
     webDistDir: options.webDistDir ?? WEB_DIST_DIR,
     ...(options.providers ? { providers: options.providers } : {}),
-    explainReport: options.explainReport ?? explainReportWithDeepSeek
+    explainReport: options.explainReport ?? explainReportWithDeepSeek,
+    explainMessage: options.explainMessage ?? explainMessageWithDeepSeek
   };
 
   const server = createServer((req, res) => {

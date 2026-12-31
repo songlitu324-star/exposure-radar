@@ -163,7 +163,7 @@ export async function explainReportWithDeepSeek(
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         Accept: "application/json",
-        "User-Agent": "exposure-radar/0.1.0 (local personal exposure check)"
+        "User-Agent": "exposure-radar/0.2.0 (local personal exposure check)"
       },
       body: JSON.stringify(requestBody),
       signal: controller.signal

@@ -27,6 +27,7 @@ interface HomePageProps {
   onRetryConfig: () => void | Promise<void>;
   onScan: (input: ScanInput) => Promise<void>;
   onDemo: () => Promise<void>;
+  onOpenScam: () => void;
 }
 
 interface FormErrors {
@@ -60,7 +61,8 @@ export function HomePage({
   error,
   onRetryConfig,
   onScan,
-  onDemo
+  onDemo,
+  onOpenScam
 }: HomePageProps) {
   const [email, setEmail] = useState("");
   const [githubInput, setGithubInput] = useState("");
@@ -151,7 +153,7 @@ export function HomePage({
         <div className="hero-copy">
           <p className="eyebrow">
             <span className="pulse-dot" aria-hidden="true" />
-            反开盒体检 · v0.1
+            反开盒体检 · 骗术雷达 · v0.2
           </p>
           <h1 id="hero-title">
             先看清暴露，
@@ -184,6 +186,23 @@ export function HomePage({
             <LockKeyhole size={15} aria-hidden="true" />
             报告只在当前页面内存中；刷新即清空，除非你主动导出。
           </p>
+          <div className="hero-scam-entry">
+            <div className="hero-scam-entry-copy">
+              <span className="hero-scam-entry-label">
+                <CircleAlert size={15} aria-hidden="true" />
+                新增 · 骗术雷达
+              </span>
+              <strong>收到可疑短信或链接？先别点，先鉴别。</strong>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onOpenScam}
+            >
+              去鉴别
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div className="scan-card-wrap">
@@ -498,9 +517,46 @@ export function HomePage({
             </div>
             <h3>解释，而不是接管</h3>
             <p>
-              可选的 DeepSeek 解读只接收脱敏后的结构化摘要，不参与风险评分，也看不到你的邮箱、用户名、密码或证据原文。
+              可选的 DeepSeek 解读只接收打码邮箱与结构化风险摘要，不参与评分，也看不到原始邮箱、用户名、密码或证据原文。骗术雷达的 AI 解读还会剥离消息原文、证据片段与链接域名。
             </p>
           </article>
+        </div>
+      </section>
+
+      <section className="section message-promo-section" aria-labelledby="home-scam-title">
+        <div className="message-promo glass-panel">
+          <div className="message-promo-copy">
+            <p className="eyebrow">NEW · 骗术雷达 · v0.2</p>
+            <h2 id="home-scam-title">可疑短信与链接，先看清楚再点。</h2>
+            <p>
+              把短信、聊天记录或邮件文字贴进来：确定性规则检查身份冒充、验证码、转账诱导、紧急施压和可疑域名；不点击、不访问链接，也不联网查手机号或账号。可选 AI 只读取脱敏后的结构化摘要。
+            </p>
+            <ul className="message-promo-points">
+              <li>
+                <CircleCheck size={16} aria-hidden="true" />
+                纯字面规则，本地可解释
+              </li>
+              <li>
+                <CircleCheck size={16} aria-hidden="true" />
+                不访问链接、不查手机号
+              </li>
+              <li>
+                <CircleCheck size={16} aria-hidden="true" />
+                另有零网络请求的静态离线版
+              </li>
+            </ul>
+          </div>
+          <div className="message-promo-actions">
+            <button type="button" className="btn btn-primary" onClick={onOpenScam}>
+              <ScanSearch size={17} aria-hidden="true" />
+              试试骗术雷达
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+            <span className="message-promo-note">
+              <LockKeyhole size={14} aria-hidden="true" />
+              默认不调用 AI，不保存消息原文
+            </span>
+          </div>
         </div>
       </section>
 
@@ -572,7 +628,7 @@ export function HomePage({
               </span>
               <div>
                 <strong>脱敏摘要 → DeepSeek（可选）</strong>
-                <p>仅在你点击生成后发送；不含邮箱、用户名、密码与证据原文。</p>
+                <p>仅在你点击生成后发送：打码邮箱与结构化风险摘要；不含原始邮箱、用户名、密码、消息原文与证据片段。</p>
               </div>
               <span className="flow-tag">手动触发</span>
             </li>

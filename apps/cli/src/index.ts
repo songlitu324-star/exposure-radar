@@ -3,14 +3,28 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import {
+  analyzeMessage,
+  explainMessageWithDeepSeek,
   explainReportWithDeepSeek,
+  MESSAGE_CHANNEL_LABELS,
+  MESSAGE_CLAIMED_IDENTITY_LABELS,
   normalizeScanInput,
   performDemoScan,
   performScan,
+  type ClaimedIdentity,
+  type MessageChannel,
+  type MessageReport,
   type Report
 } from "@exposure-radar/core";
-import { Command, InvalidArgumentError } from "commander";
-import { resolveOutputFormat, serializeReport, type OutputFlags, type OutputFormat } from "./export";
+import { Command, InvalidArgumentError, Option } from "commander";
+import {
+  resolveOutputFormat,
+  serializeMessageReport,
+  serializeReport,
+  type OutputFlags,
+  type OutputFormat
+} from "./export";
+import { renderMessageReport } from "./message-render";
 import { readPasswordHidden } from "./prompt";
 import { renderReport } from "./render";
 import { DEFAULT_PORT, startServer, WEB_DIST_DIR } from "./server";
@@ -26,6 +40,12 @@ interface ScanCliOptions extends OutputFlags {
 }
 
 type DemoCliOptions = OutputFlags;
+
+interface MessageCliOptions extends OutputFlags {
+  channel: MessageChannel;
+  identity: ClaimedIdentity;
+  ai?: boolean;
+}
 
 interface ServeCliOptions {
   port: number;
@@ -97,6 +117,69 @@ async function finalizeReport(
   await emitReport(outputReport, flags, format, color);
 }
 
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), "utf8"));
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+async function emitMessageReport(
+  report: MessageReport,
+  flags: OutputFlags,
+  format: OutputFormat,
+  color: boolean
+): Promise<void> {
+  if (format === "human") {
+    process.stdout.write(renderMessageReport(report, { color }));
+    return;
+  }
+
+  const content = serializeMessageReport(report, format);
+  const out = flags.out?.trim();
+  if (out) {
+    const target = path.resolve(out);
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, content, "utf8");
+    process.stderr.write(`已保存报告：${target}\n`);
+    return;
+  }
+  process.stdout.write(content);
+}
+
+async function runMessageCommand(textArg: string | undefined, options: MessageCliOptions): Promise<void> {
+  const format = resolveOutputFormat(options);
+  let text = textArg;
+  if (text === undefined || text === "-") {
+    if (process.stdin.isTTY) {
+      process.stderr.write(
+        "请粘贴要鉴别的消息文本，然后按 Ctrl+Z 回车（Windows）或 Ctrl+D（macOS / Linux）结束输入：\n"
+      );
+    }
+    text = await readStdin();
+  }
+  const report = analyzeMessage({
+    text,
+    channel: options.channel,
+    claimedIdentity: options.identity
+  });
+
+  let outputReport = report;
+  if (options.ai) {
+    // 与体检命令一致：AI 失败只给 stderr 警告，不改变退出码，不丢弃本地规则结果。
+    const result = await explainMessageWithDeepSeek(report, {
+      apiKey: process.env.DEEPSEEK_API_KEY?.trim() || undefined
+    });
+    if (result.ok) {
+      outputReport = { ...report, ai: result.explanation };
+    } else {
+      process.stderr.write(`警告：AI 解读未生成：${result.error}\n`);
+    }
+  }
+  await emitMessageReport(outputReport, options, format, useColor());
+}
+
 async function runScanCommand(email: string, options: ScanCliOptions): Promise<void> {
   const format = resolveOutputFormat(options);
   const usernames = options.username ?? [];
@@ -145,7 +228,7 @@ async function runServeCommand(options: ServeCliOptions): Promise<void> {
 
   process.stdout.write(`${APP_NAME} v${VERSION} 本地服务已启动\n`);
   process.stdout.write(`访问地址：${running.url}\n`);
-  process.stdout.write("仅监听本机 127.0.0.1，体检数据不会上传；按 Ctrl+C 停止服务。\n");
+  process.stdout.write("仅监听本机 127.0.0.1，体检数据与消息文本不会上传；按 Ctrl+C 停止服务。\n");
   try {
     await fs.access(path.join(WEB_DIST_DIR, "index.html"));
   } catch {
@@ -158,7 +241,7 @@ function buildProgram(): Command {
   const program = new Command();
   program
     .name("exposure-radar")
-    .description("暴露面雷达 —— 本地优先的个人暴露面自查工具：发现泄露、解释风险、给出可执行的加固动作。")
+    .description("暴露面雷达 —— 本地优先的个人暴露面自查与可疑信息鉴别工具：发现泄露、识别骗术话术、给出可执行动作。")
     .version(VERSION, "-v, --version", "显示版本号")
     .showHelpAfterError("（使用 --help 查看用法）");
 
@@ -177,6 +260,37 @@ function buildProgram(): Command {
     .option("--out <file>", "把报告写入文件（按 .json / .md 扩展名或 --json / --md 判断格式）")
     .action(async (email: string, options: ScanCliOptions) => {
       await runScanCommand(email, options);
+    });
+
+  const channelChoices = Object.keys(MESSAGE_CHANNEL_LABELS) as MessageChannel[];
+  const identityChoices = Object.keys(MESSAGE_CLAIMED_IDENTITY_LABELS) as ClaimedIdentity[];
+  const channelHelp = Object.entries(MESSAGE_CHANNEL_LABELS)
+    .map(([value, label]) => `${value}=${label}`)
+    .join("、");
+  const identityHelp = Object.entries(MESSAGE_CLAIMED_IDENTITY_LABELS)
+    .map(([value, label]) => `${value}=${label}`)
+    .join("、");
+
+  program
+    .command("check-message")
+    .description("鉴别一段可疑短信、聊天消息或邮件文本（本地离线规则，不访问链接、不查询号码）")
+    .argument("[text]", "要鉴别的消息文本；省略或使用 - 时从标准输入读取")
+    .addOption(
+      new Option("--channel <channel>", `消息来源渠道：${channelHelp}`)
+        .choices(channelChoices)
+        .default("unknown")
+    )
+    .addOption(
+      new Option("--identity <identity>", `对方自称身份：${identityHelp}`)
+        .choices(identityChoices)
+        .default("unknown")
+    )
+    .option("--ai", "生成 DeepSeek 补充解读（需要 DEEPSEEK_API_KEY 环境变量；默认不调用）")
+    .option("--json", "输出完整 JSON 报告")
+    .option("--md", "输出 Markdown 报告")
+    .option("--out <file>", "把报告写入文件（按 .json / .md 扩展名或 --json / --md 判断格式）")
+    .action(async (text: string | undefined, options: MessageCliOptions) => {
+      await runMessageCommand(text, options);
     });
 
   program

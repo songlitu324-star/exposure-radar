@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import type { Report } from "@exposure-radar/core";
+import type { MessageCheckInput, MessageReport } from "@exposure-radar/core/message";
 import { RotateCcw } from "lucide-react";
 import {
   ApiError,
+  checkMessage,
   createScan,
   fetchConfig,
   fetchDemo,
@@ -13,11 +15,14 @@ import {
 import { AiSection } from "./components/AiSection";
 import { HomePage } from "./components/HomePage";
 import { LoadingOverlay } from "./components/LoadingOverlay";
+import { MessageAiSection } from "./components/message/MessageAiSection";
+import { MessageWorkbench } from "./components/message/MessageWorkbench";
 import { RadarMark } from "./components/RadarMark";
 import { ReportPage } from "./components/ReportPage";
 
 type LoadingMode = "scan" | "demo";
 type ServerStatus = "checking" | "ready" | "offline";
+type AppView = "home" | "scam";
 
 function scrollToTop(): void {
   // 页面切换时跳过全局平滑滚动，避免移动端先在新报告上播放一段滚动动画。
@@ -30,6 +35,9 @@ export function App() {
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState<LoadingMode | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<AppView>(() =>
+    window.location.hash === "#scam" ? "scam" : "home"
+  );
 
   const loadConfig = useCallback(async (): Promise<void> => {
     setServerStatus("checking");
@@ -51,7 +59,7 @@ export function App() {
   const reportId = report?.id ?? null;
   useLayoutEffect(() => {
     scrollToTop();
-  }, [reportId]);
+  }, [reportId, view]);
 
   useEffect(() => {
     const cleanUrl = window.location.pathname + window.location.search;
@@ -60,18 +68,26 @@ export function App() {
     }
 
     function handlePopState(): void {
+      if (window.location.hash === "#scam") {
+        setReport(null);
+        setView("scam");
+        return;
+      }
+      if (window.location.hash !== "#report") {
+        setReport(null);
+        setView("home");
+        return;
+      }
       setReport((current) => {
         if (!current) {
-          if (window.location.hash === "#report") {
-            window.history.replaceState(
-              { exposureRadarView: "home" },
-              "",
-              window.location.pathname + window.location.search
-            );
-          }
+          window.history.replaceState(
+            { exposureRadarView: "home" },
+            "",
+            window.location.pathname + window.location.search
+          );
           return current;
         }
-        return window.location.hash === "#report" ? current : null;
+        return current;
       });
     }
 
@@ -84,6 +100,7 @@ export function App() {
     setError(null);
     try {
       const nextReport = await createScan(input);
+      setView("home");
       setReport(nextReport);
       window.history.pushState({ exposureRadarView: "report" }, "", "#report");
     } catch (caught) {
@@ -101,6 +118,7 @@ export function App() {
     setError(null);
     try {
       const demoReport = await fetchDemo();
+      setView("home");
       setReport(demoReport);
       window.history.pushState({ exposureRadarView: "report" }, "", "#report");
     } catch (caught) {
@@ -116,6 +134,7 @@ export function App() {
   function handleReset(): void {
     setReport(null);
     setError(null);
+    setView("home");
     window.history.replaceState(
       { exposureRadarView: "home" },
       "",
@@ -123,9 +142,42 @@ export function App() {
     );
   }
 
+  function openScam(): void {
+    setReport(null);
+    setError(null);
+    setView("scam");
+    window.history.pushState({ exposureRadarView: "scam" }, "", "#scam");
+  }
+
+  function openExposure(): void {
+    setReport(null);
+    setError(null);
+    setView("home");
+    if (window.location.hash) {
+      window.history.pushState(
+        { exposureRadarView: "home" },
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
+  }
+
+  async function handleMessageCheck(input: MessageCheckInput): Promise<MessageReport> {
+    try {
+      return await checkMessage(input);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 0) {
+        setServerStatus("offline");
+      }
+      throw new Error(normalizeApiError(caught));
+    }
+  }
+
   function handleBrandClick(): void {
     if (report) {
       handleReset();
+    } else if (view === "scam") {
+      openExposure();
     } else {
       scrollToTop();
     }
@@ -152,7 +204,7 @@ export function App() {
             <RadarMark size={38} />
             <span className="brand-copy">
               <strong>暴露面雷达</strong>
-              <span>反开盒体检 · v0.1</span>
+              <span>暴露体检 · 骗术雷达 · v0.2</span>
             </span>
           </button>
 
@@ -170,15 +222,34 @@ export function App() {
             </nav>
           ) : (
             <nav className="top-actions" aria-label="页面导航">
-              <a className="top-link" href="#capabilities">
-                能做什么
-              </a>
-              <a className="top-link" href="#privacy">
-                隐私边界
-              </a>
+              {view === "home" ? (
+                <>
+                  <button
+                    type="button"
+                    className="top-link module-link"
+                    onClick={openScam}
+                  >
+                    骗术雷达
+                  </button>
+                  <a className="top-link" href="#capabilities">
+                    能做什么
+                  </a>
+                  <a className="top-link" href="#privacy">
+                    隐私边界
+                  </a>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="top-link module-link"
+                  onClick={openExposure}
+                >
+                  暴露体检
+                </button>
+              )}
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="btn btn-ghost btn-sm demo-cta"
                 onClick={() => void handleDemo()}
                 disabled={demoDisabled}
               >
@@ -203,6 +274,18 @@ export function App() {
               />
             }
           />
+        ) : view === "scam" ? (
+          <MessageWorkbench
+            mode="local"
+            onAnalyze={handleMessageCheck}
+            renderAi={(messageReport, updateReport) => (
+              <MessageAiSection
+                report={messageReport}
+                serverConfigured={config?.deepseekConfigured ?? false}
+                onUpdate={updateReport}
+              />
+            )}
+          />
         ) : (
           <HomePage
             config={config}
@@ -212,6 +295,7 @@ export function App() {
             onRetryConfig={loadConfig}
             onScan={handleScan}
             onDemo={handleDemo}
+            onOpenScam={openScam}
           />
         )}
       </main>
@@ -222,12 +306,12 @@ export function App() {
             <RadarMark size={24} spin={false} />
             <span>暴露面雷达</span>
             <span className="footer-sep">·</span>
-            <span>反开盒体检</span>
+            <span>暴露体检 · 骗术雷达</span>
           </div>
           <p className="footer-legal">
-            仅用于查询你本人或已获授权的信息。启发式自查不构成安全保证。
+            仅用于查询你本人或已获授权的信息，以及分析你主动提供的文本。启发式自查不构成安全保证。
           </p>
-          <p className="footer-meta mono">v0.1.0 · MIT License · 本地优先</p>
+          <p className="footer-meta mono">v0.2.0 · MIT License · 本地优先</p>
         </div>
       </footer>
 

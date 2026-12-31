@@ -161,12 +161,12 @@ function wrapContent(text: string, width: number): string[] {
 }
 
 /** 每行都带相同缩进（用于段落与说明）。width 是包含缩进的总宽度。 */
-function wrapPlain(text: string, width = 86, indent = ""): string[] {
+export function wrapPlain(text: string, width = 86, indent = ""): string[] {
   return wrapContent(text, Math.max(10, width - indent.length)).map((line) => (line ? `${indent}${line}` : ""));
 }
 
 /** 第一行与续行使用不同的悬挂缩进前缀（用于列表项）。width 是包含前缀的总宽度。 */
-function wrapLines(text: string, width: number, firstPrefix: string, nextPrefix: string): string[] {
+export function wrapLines(text: string, width: number, firstPrefix: string, nextPrefix: string): string[] {
   const prefixWidth = Math.max(firstPrefix.length, nextPrefix.length);
   return wrapContent(text, Math.max(10, width - prefixWidth)).map(
     (line, index) => `${index === 0 ? firstPrefix : nextPrefix}${line}`

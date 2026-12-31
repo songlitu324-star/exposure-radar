@@ -192,7 +192,7 @@ export function ShareCardModal({ report, onClose, demoWatermark = false }: Share
                   <ShieldCheck size={14} aria-hidden="true" />
                   本地优先 · 开源可核查 · 不构成安全保证
                 </span>
-                <span className="mono">MIT · v0.1.0</span>
+                <span className="mono">MIT · v0.2.0</span>
               </footer>
             </div>
           </div>

@@ -1,6 +1,6 @@
 {
   "name": "@exposure-radar/web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "暴露面雷达本地 Web 界面",
   "license": "MIT",

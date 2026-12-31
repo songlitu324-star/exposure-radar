@@ -143,6 +143,6 @@ export function reportToMarkdown(report: Report): string {
   }
   lines.push("");
   lines.push("## 免责声明", "", report.disclaimer, "");
-  lines.push("---", "", "由暴露面雷达 v0.1.0 生成 · 本地优先的个人暴露面自查 · MIT License");
+  lines.push("---", "", "由暴露面雷达 v0.2.0 生成 · 本地优先的个人暴露面自查 · MIT License");
   return `${lines.join("\n")}\n`;
 }

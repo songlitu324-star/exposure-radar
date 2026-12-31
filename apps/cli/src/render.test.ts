@@ -10,7 +10,7 @@ describe("renderReport", () => {
     const text = renderReport(report, { color: false });
 
     expect(text).not.toMatch(ANSI_PATTERN);
-    expect(text).toContain("暴露面雷达 v0.1.0");
+    expect(text).toContain("暴露面雷达 v0.2.0");
     expect(text).toContain("演示数据");
     expect(text).toContain("92 / 100");
     expect(text).toContain("xi***@example.com");

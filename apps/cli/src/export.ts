@@ -1,5 +1,10 @@
 import path from "node:path";
-import { reportToMarkdown, type Report } from "@exposure-radar/core";
+import {
+  messageReportToMarkdown,
+  reportToMarkdown,
+  type MessageReport,
+  type Report
+} from "@exposure-radar/core";
 
 export type OutputFormat = "human" | "json" | "markdown";
 
@@ -57,4 +62,14 @@ export function serializeReport(report: Report, format: Exclude<OutputFormat, "h
     return `${JSON.stringify(report, null, 2)}\n`;
   }
   return `${reportToMarkdown(report).replace(/\s+$/u, "")}\n`;
+}
+
+export function serializeMessageReport(
+  report: MessageReport,
+  format: Exclude<OutputFormat, "human">
+): string {
+  if (format === "json") {
+    return `${JSON.stringify(report, null, 2)}\n`;
+  }
+  return `${messageReportToMarkdown(report).replace(/\s+$/u, "")}\n`;
 }

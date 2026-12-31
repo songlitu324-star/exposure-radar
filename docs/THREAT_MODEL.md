@@ -1,11 +1,11 @@
 # 威胁模型（Threat Model）
 
-> 适用范围：暴露面雷达 v0.1.0（本地 Web、CLI、本地服务、静态演示页）。  
+> 适用范围：暴露面雷达 v0.1.0（本地 Web、CLI、本地服务、静态演示页）与 v0.2.0（新增「骗术雷达」本地 Web / 离线页）。  
 > 方法：按资产 → 信任边界 → 威胁 → 缓解 → 残余风险 组织；不声称“绝对安全”。
 
 ## English summary
 
-Primary assets are the user's raw identifiers (email, password, usernames, API keys), the local service on `127.0.0.1:4318`, exported reports/share cards, and user trust in what is sent to third parties. Key mitigations: loopback-only binding, Origin validation for non-read-only API calls, no CORS, 1 MB body limit, CSP and security headers, no telemetry or persistence, React text escaping, external-text sanitization, k-anonymous password lookup, a report that is masked by construction, and a strict AI payload whitelist with manual opt-in. The static demo is a separate read-only bundle with a fictional fixture, disabled AI controls, and `connect-src 'none'`. Residual risks include local malware/browser extensions, other processes on the same machine calling the unauthenticated local API, upstream providers logging query identifiers, third-party AI processing, and supply-chain risk in npm dependencies. The local API has no Host-header allowlist and no endpoint authentication; never expose port 4318 beyond loopback. The real DeepSeek success path was verified end-to-end by the maintainer on 2026-12-31 (model `deepseek-chat`); error handling is still covered mainly by mocked tests.
+Primary assets are the user's raw identifiers (email, password, usernames, API keys), pasted suspicious-message text and its evidence/link data, the local service on `127.0.0.1:4318`, exported reports/share cards, and user trust in what is sent to third parties. Key mitigations: loopback-only binding, Origin validation for non-read-only API calls, no CORS, 1 MB body limit, CSP and security headers, no telemetry or persistence, React text escaping, external-text sanitization, k-anonymous password lookup, a report that is masked by construction, and a strict AI payload whitelist with manual opt-in. Scam Radar (v0.2) adds two text-only modes: the loopback rule API (`/#scam`) and a separate offline page (`check.html`) that bundles the pure rule engine with `connect-src 'none'`. It never opens/parses links, never queries phone/social databases, and its optional message-AI payload excludes the raw message, evidence excerpts, and full domains/URLs. The real DeepSeek success path was verified end-to-end for the exposure-check AI by the maintainer on 2026-12-31 (model `deepseek-chat`); the Scam Radar message-AI real success path is still pending real verification, and error handling is covered mainly by mocked tests. Residual risks include local malware/browser extensions, other processes on the same machine calling the unauthenticated local API, upstream providers logging query identifiers, third-party AI processing, rule-based false positives/false negatives, and supply-chain risk in npm dependencies. The local API has no Host-header allowlist and no endpoint authentication; never expose port 4318 beyond loopback.
 
 ## 1. 资产
 
@@ -15,6 +15,8 @@ Primary assets are the user's raw identifiers (email, password, usernames, API k
 | HIBP Key、DeepSeek API Key | 用户填写或环境变量提供；用于代表用户调用第三方 | 高 |
 | 本地报告（内存） | 含打码邮箱、打码用户名、泄露来源名称、暴露字段类型、证据摘要与行动项 | 中 |
 | 导出文件与分享卡 | Markdown/JSON 含证据原文（如有）；PNG 分享卡只含打码信息与汇总，不含用户名/证据/AI | 中 / 低 |
+| 可疑消息原文、链接字面量与证据片段 | v0.2 骗术雷达输入；可能包含个人信息、账号线索、验证码、联系人或链接参数；只应在本地分析 | 高 |
+| 骗术雷达本地报告与导出文件 | 含风险等级/分数、命中规则、原文片段与链接字面量；导出 JSON/MD 可能含敏感片段 | 中 / 高（取决于用户粘贴内容） |
 | 本地服务 `127.0.0.1:4318` | 提供扫描、配置状态、AI 代理与静态页面；无鉴权 | 中 |
 | 用户信任与项目声誉 | 隐私承诺、素材真实性、AI 状态是否如实披露 | 高 |
 
@@ -37,7 +39,10 @@ Primary assets are the user's raw identifiers (email, password, usernames, API k
 2. **本地服务/CLI ↔ 第三方数据源**：HTTPS；第三方必然看到查询标识符，受其条款与隐私政策约束。
 3. **本地服务 ↔ DeepSeek**：HTTPS；仅用户手动触发，且仅发送白名单摘要（含打码邮箱）。
 4. **GitHub Pages 静态演示 ↔ 访客浏览器**：只读静态资源 + 虚构 fixture；CSP 禁止连接；不接收真实输入。
-5. **本机其他进程/用户 ↔ 本地服务**：同机进程可访问回环端口；本工具不防御已被攻陷的本机。
+5. **v0.2 本地 Web 骗术雷达 ↔ 本地规则服务**：`/#scam` 的消息原文、渠道、对方自称只经回环 HTTP 发往 `127.0.0.1:4318` 的规则接口；服务只在内存分析、不写日志/数据库，返回报告；消息 AI 需手动点击，经同一本地服务按白名单转发 DeepSeek。
+6. **v0.2 离线页 `check.html` ↔ 访客浏览器（纯本地）**：`analyzeMessage` 规则引擎与展示组件打包进静态 JS，不使用 `api.ts`、`AiSection`、Key 输入或模型调用；CSP `connect-src 'none'`；消息只留在标签页内存，无外部请求。
+7. **消息内链接/二维码 ↔ 本工具**：不建立信任关系；骗术雷达只做 URL 字面分析，不发起任何 DNS/HTTP 请求，不扫描或解码二维码，不生成可点击超链接。
+8. **本机其他进程/用户 ↔ 本地服务**：同机进程可访问回环端口；本工具不防御已被攻陷的本机。
 
 ## 3. 威胁与缓解
 
@@ -59,6 +64,13 @@ Primary assets are the user's raw identifiers (email, password, usernames, API k
 | T14 | 供应链依赖被投毒 | 依赖数量克制，使用 lockfile；CI 通过 `pnpm install --frozen-lockfile` 做 typecheck/test/build/静态审计；2026-12-31 `pnpm audit --audit-level high` 无已知漏洞 | npm 生态固有供应链风险；后续升级依赖时需重新审计；GitHub Actions 仍依赖上游 Action |
 | T15 | 误用工具查询他人或做开盒/社工 | 产品仅面向本人/授权自查；默认不提供批量/批量导入、不查询手机号/证件号/国内社媒、不接入社工库；界面与 README 明确授权边界 | 技术无法验证邮箱归属；用户仍需遵守法律与第三方条款；滥用责任在使用者 |
 | T16 | 静态托管或第三方外链泄露 Referer/隐私 | 页面 `Referrer-Policy: no-referrer`（本地与静态托管均由 meta/headers 设置）；静态页无分析脚本 | GitHub Pages 平台级访问日志不受控制；用户点击外部归属链接后适用对方政策 |
+| T17 | 骗术雷达消息原文、证据片段或链接在本地服务/日志/磁盘泄露 | 本地 Web 消息只发回环规则接口，服务不写日志、不入库、不落盘；前端只在内存保存当前报告；离线页完全在浏览器内；无遥测、无外部字体/CDN | 同机恶意进程、被入侵的浏览器/扩展仍可能读取页面内存或回环流量；用户主动导出的 MD/JSON 会保留原文片段，需自行保管 |
+| T18 | 工具诱导访问恶意链接/触发 SSRF/把用户引到钓鱼站 | 链接只做字面解析与打分，不 fetch/DNS/抓取页面，不调用外部链接情报 API；域名以不可点击 `<code>` 文本展示；不渲染可点击 href，不采集二维码 | 用户仍可能自行手动打开消息中的链接或二维码；规则无法验证站点真实归属、证书或内容 |
+| T19 | 消息或链接文本触发 XSS/界面注入/日志污染 | React 默认转义，不使用 `dangerouslySetInnerHTML`；不渲染 HTML/Markdown，不展示二维码；输入限 5000 字符，规则/链接字面量按长度截断；Zod 严格校验请求与报告；AI 输出同样只作为纯文本渲染 | 新增渲染器若绕过转义、直接展示 HTML 或引入 `dangerouslySetInnerHTML` 会引入风险，须补测试与审计 |
+| T20 | 骗术雷达消息 AI 提示注入或外泄原文/证据/完整域名 | AI 仅本地 Web 报告页手动点击触发，默认不调用；`buildMessageAiPayload` 只发风险等级/分数/标签、渠道、自称、统计、发现类别/严重度/标题/分值、行动标题；不发送原文、证据片段、完整 URL/域名、电话/验证码/密码/个人信息；系统提示把摘要当不可信数据；响应仅 JSON 并经 Zod 校验，不参与判定/分数/排序 | 模型输出仍可能出错或有不当建议；DeepSeek 按其政策处理请求；**B 消息 AI 真实成功调用仍待验证**；真实调用需自备 Key 并产生费用 |
+| T21 | 规则误报/漏报、信息不足被误读为“安全”、恐吓式结果造成错误操作 | 18 条确定性命中规则与 7 个虚构示例；有效文本 <12 字且无命中判 `unknown`；每条发现带原文片段解释；报告固定显示“未命中不等于安全”的边界说明；优先建议停手并通过官方渠道核实；规则与链接解析有单元测试与 E2E 覆盖 | 文字规则不是概率模型，无法识别图片/语音/视频/二维码或上下文之外的社工手段；攻击者改写话术可绕过；可能误报或漏报，结果不构成安全保证 |
+| T22 | 离线页被误引入网络/模型/Key 控件，或静态规则被篡改 | `check.html` 为独立入口，只导入纯规则引擎与展示组件；不引用 `api.ts`/`HomePage`/`AiSection`/`fetch/XHR/WebSocket`；CSP `connect-src 'none'`；审计脚本检查禁用/必需字符串、双入口标题与原始标识符；E2E 实测零外部请求、无 Key 输入、AI 按钮禁用 | 首次加载静态资源来自托管方，托管账号/供应链被攻陷可篡改页面；规则更新需重新部署；GitHub Pages 平台访问日志不受控制 |
+| T23 | 超长消息/恶意输入消耗浏览器或本地服务资源 | 请求体总上限 1MB；消息文本 Zod 限制 ≤5000 字符，渠道/身份为枚举；前端 textarea 同样限制；规则分析为线性扫描；无正则灾难性回溯测试用例 | 单机恶意进程仍可对本地 API 发连接洪泛；本地服务无鉴权限速；仅在可信本机环境使用 |
 
 ## 4. 明确不在范围内
 
@@ -68,10 +80,11 @@ Primary assets are the user's raw identifiers (email, password, usernames, API k
 - 第三方服务（LeakCheck、XposedOrNot、HIBP、Pwned Passwords、Gravatar、GitHub、DeepSeek、GitHub Pages）自身的安全与数据治理。
 - 法律、合规或专业安全建议；评分是启发式规则，不是审计结论。
 - 绝对方便性：如果需要“更省事”，本工具仍要求你自己判断上游数据可信度并对导出文件负责。
+- v0.2 骗术雷达不做：图片/语音/视频/二维码内容识别、自动拦截或阻断链接/短信/电话、查询手机号/证件号/银行账户归属或社工库、验证对方身份真实性、金融转账拦截或报案代理、真实反诈系统联动。不要把完整密码、完整银行卡号等与判断无关的敏感信息粘贴到输入框。
 
 ## 5. 复核触发条件与发布前检查
 
-出现以下变更时必须更新本文件并补测试：新增数据源或改变发送字段；改变评分/证据结构；增加持久化、账号、云端或遥测；开放非回环监听；新增会执行外部内容的渲染；把 AI 从“手动触发”改为自动/默认开启；调整 CSP 或 Origin 校验；AI 验证状态变化时更新说明（2026-12-31 已完成首次真实成功调用验证）。
+出现以下变更时必须更新本文件并补测试：新增数据源或改变发送字段；改变评分/证据结构；增加持久化、账号、云端或遥测；开放非回环监听；新增会执行外部内容的渲染；把 AI 从“手动触发”改为自动/默认开启；调整 CSP 或 Origin 校验；新增/修改骗术雷达规则、链接解析、离线页入口或消息 AI 白名单；AI 验证状态变化时更新说明（2026-12-31 已完成体检 AI 的首次真实成功调用验证；骗术雷达消息 AI 仍待真实成功验证）。
 
 发布前检查：
 
@@ -80,9 +93,11 @@ Primary assets are the user's raw identifiers (email, password, usernames, API k
 - [x] 报告 schema 严格校验且构造即打码；核心/CLI 测试覆盖密码不写入报告、AI 白名单不含原始标识符与证据。
 - [x] 静态演示产物审计覆盖 API 字符串、Key 输入与 CSP；运行时 E2E 验证无外部请求、无真实输入控件。
 - [x] README/PRIVACY/素材统一披露 AI 状态（2026-12-31 真实成功调用已验证），GIF 与静态页不展示生成结果。
+- [x] 2026-12-31 本地完成 v0.2 骗术雷达：core 18 条规则/7 个虚构示例、链接字面分析不访问、消息 AI 白名单与模拟测试、本地 Web `/#scam`、离线 `check.html`、13 个测试文件 109 项通过、静态审计 120 项通过、桌面/移动 E2E 无外部请求且无控制台错误；README 已同步并明确区分“体检 AI 已验证 / 消息 AI 真实成功待验证”。
 - [x] 2026-12-31 维护者使用自己的 DeepSeek Key 在本机完成真实成功调用验证并更新 AI 状态说明（Key 未分享/入库）；错误分支仍以模拟测试为主。
 - [x] 2026-12-31 运行 `pnpm audit --audit-level high`：exit 0，`No known vulnerabilities found`。
 - [x] 确认 GitHub Pages 已启用（2026-12-31 部署成功）、仓库 Description 与 Website 已设置；首次提交的 103 个文件中未包含 `.env`、真实 Key 或个人数据。
 - [ ] 仓库 Topics、Social preview、Private vulnerability reporting 与分支保护尚未设置；`docs/GOOD_FIRST_ISSUES.md` 中的 Issue 尚未创建。
+- [ ] v0.2 变更提交推送、CI/Pages 成功与线上 `/check.html` 双入口验收（完成后更新记录）。
 
-最后更新：2026-12-31 · 适用版本 v0.1.0
+最后更新：2026-12-31 · 适用版本 v0.2.0（含 v0.1.0 历史基线）

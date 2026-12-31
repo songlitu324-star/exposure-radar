@@ -303,6 +303,43 @@ function DemoLanding({ onOpen }: { onOpen: () => void }) {
           </p>
         </div>
       </section>
+
+      <section className="section message-promo-section" aria-labelledby="demo-scam-title">
+        <div className="message-promo glass-panel">
+          <div className="message-promo-copy">
+            <p className="eyebrow">NEW · 骗术雷达 · v0.2</p>
+            <h2 id="demo-scam-title">可疑短信与链接？试试零网络的离线鉴别工具。</h2>
+            <p>
+              这是一个可以在浏览器里直接使用的真实离线工具：把可疑短信、聊天记录或邮件文字贴进来，规则引擎在本页完成字面分析、说明命中片段并给出止损步骤。它不发起网络请求，不调用模型，也不访问消息中的链接。
+            </p>
+            <ul className="message-promo-points">
+              <li>
+                <CircleCheck size={16} aria-hidden="true" />
+                真实可交互，但全程零网络请求
+              </li>
+              <li>
+                <CircleCheck size={16} aria-hidden="true" />
+                不接收真实凭证，不保存消息原文
+              </li>
+              <li>
+                <CircleCheck size={16} aria-hidden="true" />
+                页面内附 7 条虚构示例，链接均为 .example.invalid
+              </li>
+            </ul>
+          </div>
+          <div className="message-promo-actions">
+            <a className="btn btn-primary" href="./check.html">
+              <ScanSearch size={17} aria-hidden="true" />
+              打开骗术雷达离线版
+              <ArrowRight size={17} aria-hidden="true" />
+            </a>
+            <span className="message-promo-note">
+              <ShieldCheck size={14} aria-hidden="true" />
+              当前页仍是只读报告快照；鉴别工具在独立页面运行
+            </span>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -354,7 +391,7 @@ export function StaticDemoApp() {
 
       <div className="static-demo-banner" role="note">
         <strong>STATIC DEMO</strong>
-        <span>当前为静态演示模式 · 仅加载内置虚构数据 · 不接收真实输入 · 零追踪脚本</span>
+        <span>当前为静态演示模式 · 内置虚构报告 + 离线规则工具 · 零网络请求 · 零追踪脚本</span>
       </div>
 
       <header className="site-header">
@@ -368,7 +405,7 @@ export function StaticDemoApp() {
             <RadarMark size={38} />
             <span className="brand-copy">
               <strong>暴露面雷达</strong>
-              <span>反开盒体检 · 静态演示</span>
+              <span>反开盒体检 · 骗术雷达 · 静态演示</span>
             </span>
           </button>
 
@@ -382,8 +419,11 @@ export function StaticDemoApp() {
             </nav>
           ) : (
             <nav className="top-actions" aria-label="页面导航">
-              <a className="top-link" href="#demo-notes">
+              <a className="top-link module-link" href="#demo-notes">
                 演示说明
+              </a>
+              <a className="top-link" href="./check.html">
+                骗术雷达离线版
               </a>
               <a className="top-link" href="#privacy">
                 隐私边界
@@ -415,12 +455,12 @@ export function StaticDemoApp() {
             <RadarMark size={24} spin={false} />
             <span>暴露面雷达</span>
             <span className="footer-sep">·</span>
-            <span>反开盒体检</span>
+            <span>反开盒体检 · 骗术雷达</span>
           </div>
           <p className="footer-legal">
-            静态演示页：仅展示内置虚构数据，不执行扫描、不调用模型。真实版本仅用于查询你本人或已获授权的信息。
+            静态演示页：报告为内置虚构数据；离线鉴别工具只在浏览器本地运行规则，不发起网络请求、不调用模型。规则未命中不等于消息一定安全。
           </p>
-          <p className="footer-meta mono">v0.1.0 · MIT License · 静态演示</p>
+          <p className="footer-meta mono">v0.2.0 · MIT License · 静态演示</p>
         </div>
       </footer>
     </div>

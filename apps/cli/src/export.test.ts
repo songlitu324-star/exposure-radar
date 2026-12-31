@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { performDemoScan } from "@exposure-radar/core";
-import { OutputFormatError, resolveOutputFormat, serializeReport } from "./export";
+import { MESSAGE_SAMPLES, analyzeMessage, performDemoScan } from "@exposure-radar/core";
+import {
+  OutputFormatError,
+  resolveOutputFormat,
+  serializeMessageReport,
+  serializeReport
+} from "./export";
 
 describe("resolveOutputFormat", () => {
   it("defaults to the human terminal summary", () => {
@@ -60,5 +65,30 @@ describe("serializeReport", () => {
     expect(text.endsWith("\n\n")).toBe(false);
     expect(text).toContain("# 暴露面雷达 · 体检报告");
     expect(text).toContain("演示数据（虚构）");
+  });
+});
+
+describe("serializeMessageReport", () => {
+  const sample = MESSAGE_SAMPLES.find((item) => item.id === "authority")!;
+  const report = analyzeMessage({
+    text: sample.text,
+    channel: sample.channel,
+    claimedIdentity: sample.claimedIdentity
+  });
+
+  it("produces pure JSON with a trailing newline", () => {
+    const text = serializeMessageReport(report, "json");
+    expect(text.endsWith("\n")).toBe(true);
+    const parsed = JSON.parse(text) as { module: string; risk: { level: string } };
+    expect(parsed.module).toBe("message-check");
+    expect(parsed.risk.level).toBe("high");
+  });
+
+  it("produces Markdown with the message report title and exactly one trailing newline", () => {
+    const text = serializeMessageReport(report, "markdown");
+    expect(text.endsWith("\n")).toBe(true);
+    expect(text.endsWith("\n\n")).toBe(false);
+    expect(text).toContain("# 骗术雷达 · 可疑信息鉴别报告");
+    expect(text).toContain("风险指数 100/100");
   });
 });

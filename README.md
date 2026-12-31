@@ -1,11 +1,11 @@
 <div align="center">
   <img src="./docs/assets/logo.svg" width="96" height="96" alt="暴露面雷达 Logo" />
   <h1>暴露面雷达</h1>
-  <p><strong>反开盒体检：先看清暴露，再决定加固。</strong></p>
-  <p>本地优先的个人暴露面自查工具：发现公开泄露与公开资料痕迹，解释风险，并给出今天就能做的加固动作。</p>
+  <p><strong>暴露体检 × 骗术雷达：先看清暴露，再决定加固；先别点，先看清这句话。</strong></p>
+  <p>本地优先的个人安全自查工具：发现公开泄露与公开资料痕迹；可疑短信、聊天消息、邮件和电话话术先在本地做规则鉴别。</p>
   <p>
     <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2dd4bf.svg" /></a>
-    <img alt="Version: 0.1.0" src="https://img.shields.io/badge/version-0.1.0-60a5fa.svg" />
+    <img alt="Version: 0.2.0" src="https://img.shields.io/badge/version-0.2.0-60a5fa.svg" />
     <img alt="Node.js >= 22" src="https://img.shields.io/badge/node-%E2%89%A522-3c873a.svg" />
     <a href="./docs/PRIVACY.md"><img alt="Local-first" src="https://img.shields.io/badge/local--first-yes-2dd4bf.svg" /></a>
     <img alt="Telemetry: none" src="https://img.shields.io/badge/telemetry-none-94a3b8.svg" />
@@ -18,6 +18,22 @@
 > 本 README 中的截图、GIF 与分享卡全部来自静态演示页或内置虚构数据（`performDemoScan()`），不含任何真实个人数据。内置演示报告为 **92/100 · 严重**：**7 个泄露来源 / 14 条泄露记录 / 10 类暴露信息 / 2 处公开资料痕迹**，打码邮箱为 `xi***@example.com`，数据源状态为 **5 个正常 + 1 个跳过**，AI 字段为空（`ai: null`）。
 
 ![暴露面雷达 15 秒演示 GIF，全部来自内置虚构数据](./docs/assets/demo.gif)
+
+## 新增：骗术雷达（v0.2）
+
+**先别点，先看清这句话。** 把可疑短信、微信/聊天消息、邮件或电话话术贴进来，本地确定性规则会检查身份冒充、索取验证码/密码、转账诱导、刷单投资、紧急施压和可疑链接的字面特征，给出 0–100 的风险指数（越高越危险）、可疑信号、先停手清单和核实步骤。
+
+![骗术雷达本地工作台：粘贴消息原文，或载入 7 个虚构示例](./docs/assets/08-scam-workbench.png)
+
+![骗术雷达本地规则报告：仿冒银行链接示例，100/100 高度可疑](./docs/assets/09-scam-report.png)
+
+- **本地 Web 模式**：`pnpm start` 后打开 `http://127.0.0.1:4318/#scam`。文本只发往本机 `127.0.0.1` 的规则服务，不写日志、不入库；默认不调用任何模型。
+- **真正的离线浏览器页**：<https://songlitu324-star.github.io/exposure-radar/check.html>（也可以从仓库 `apps/web/dist-demo/check.html` 或静态演示首页的“骗术雷达离线版”进入）。规则引擎与服务端完全同源，直接打进浏览器；CSP 为 `connect-src 'none'`，零网络请求、不调用模型。
+- **不碰你的账号，也不查库**：不访问消息里的任何链接或二维码，不查询手机号、账号或外部情报；链接只做字符串层面的静态检查，域名以不可点击文本展示；不做图片/语音真伪识别，也不替代杀毒软件或专业反诈判断。
+- **可解释、可核实**：18 条确定性规则、7 个虚构示例（含正常验证码与信息不足对照），命中证据只截取输入文本的短片段；未命中规则不等于消息一定安全。
+- **AI 只解释不判定**：本地版可选“DeepSeek 鉴别解读”，仅在手动点击后发送白名单摘要；消息原文、证据片段、完整域名/URL、验证码、密码与个人信息不发送给模型。**骗术雷达 AI 的真实成功调用仍待真实验证**，详见 [AI 的真实状态与边界](#ai-的真实状态与边界)。
+
+在线体验入口：**总入口** <https://songlitu324-star.github.io/exposure-radar/> 是只读体检演示快照；**离线工具** <https://songlitu324-star.github.io/exposure-radar/check.html> 是 v0.2 的真离线骗术雷达。
 
 ## 为什么做这个
 
@@ -47,8 +63,20 @@ pnpm demo
 
 在 Web 界面中也可以点击 **“查看演示报告”**，直接体验内置虚构数据；不需要邮箱、不需要 Key、不需要联网。
 
+骗术雷达（v0.2）的本地 CLI：
+
+```bash
+pnpm --filter exposure-radar build
+node apps/cli/dist/index.js check-message --channel sms --identity bank "【银行】您的账户异常，请点击 http://bank-refund-login.example.invalid 验证身份"
+printf '%s\n' '【警方】请把短信验证码发给我们，否则账户将被冻结' | node apps/cli/dist/index.js check-message --json
+```
+
+完整选项见 `node apps/cli/dist/index.js check-message --help`（`--channel`、`--identity`、`--ai`、`--json`、`--md`、`--out`）。示例域名使用保留的 `.invalid`，不指向任何真实站点。
+
 - **在线静态演示（2026-12-31 已上线）**：<https://songlitu324-star.github.io/exposure-radar/><br>
-  这是只加载内置 fixture 的只读页面，不包含真实查询逻辑、API 客户端或 Key 输入框，CSP 为 `connect-src 'none'`。体验说明、验收证据与仍需手动执行的发布步骤见 [发布手册](./docs/LAUNCH_PLAYBOOK.md)。
+  这是只加载内置 fixture 的只读体检演示快照，不包含真实查询逻辑、API 客户端或 Key 输入框，CSP 为 `connect-src 'none'`。
+- **在线离线工具（v0.2）**：<https://songlitu324-star.github.io/exposure-radar/check.html><br>
+  真正的离线骗术雷达：规则引擎在内置浏览器包中运行，`connect-src 'none'`、零网络请求、不调用模型；页面同样不包含 Key 输入框或 API 客户端。体验说明、验收证据与仍需手动执行的发布步骤见 [发布手册](./docs/LAUNCH_PLAYBOOK.md)。
 - **本地 CLI 体检**：
 
 ```bash
@@ -72,8 +100,12 @@ node apps/cli/dist/index.js scan you@example.com --hibp-key "$HIBP_API_KEY" --ai
 | Gravatar | 邮箱地址的 **MD5 哈希** | 默认开启，可关闭；报告只记录是否存在公开资料 |
 | GitHub 公开资料 | 你填写的公开用户名 | 仅当你填写用户名时；只读取公开字段名并展示打码用户名，不保存字段原值，不发送 Token |
 | DeepSeek（可选） | 打码邮箱 + 脱敏的结构化摘要 | **仅当你点击“生成 AI 深度解读”时**；字段白名单见下 |
+| 骗术雷达本地规则 | 你粘贴的消息文本 + 可选的来源渠道/对方自称 | 仅在本机 `127.0.0.1` 服务内处理（离线页则完全在浏览器内）；不访问链接、不查询任何数据源、不写日志/不入库 |
+| DeepSeek（可选，骗术雷达） | 风险等级/分数、来源渠道、对方自称、命中信号的类别/严重度/标题/分值、链接数量统计 | **仅当你点击“生成 AI 鉴别解读”时**；字段白名单见下 |
 
 **AI 请求的字段白名单**：打码邮箱（例如 `xi***@example.com`）、风险指数数值/等级/标签、汇总数字（泄露来源数、记录数、暴露类型数、公开资料数、密码状态）、数据质量状态、发现项的分类/严重度/标题/摘要/分值，以及行动项的标题与时间范围。**不发送**：原始邮箱、用户名、密码、完整哈希、泄露来源名称、证据原文、具体日期、服务地址或 Key。
+
+**骗术雷达 AI 请求的字段白名单**：风险等级/分数/标签、来源渠道、对方自称、汇总数字、命中信号的类别/严重度/标题/分值，以及行动项标题。**不发送**：消息原文、命中的证据片段、完整域名/URL、电话号码、验证码、密码、个人信息、具体日期或 Key。
 
 **存储**：Web 报告只保存在当前页面内存中，刷新即清空；本地服务不写数据库、不记录请求日志；CLI 只有显式 `--out` 时才写文件。项目没有遥测或统计脚本。
 
@@ -81,8 +113,9 @@ node apps/cli/dist/index.js scan you@example.com --hibp-key "$HIBP_API_KEY" --ai
 
 ## AI 的真实状态与边界
 
-- **当前状态：已通过模拟测试，并于 2026-12-31 完成真实 DeepSeek API 端到端成功调用验证。** 验证由维护者在本机页面填入自己的 Key 手动完成（模型 `deepseek-chat`）。401/402/429、上游错误、超时、非法 JSON、字段越界等错误分支仍主要由模拟上游的自动化测试覆盖，不等于所有真实异常路径都已验证。
-- 静态演示页与 GIF 中的 AI 场景只展示**手动触发方式、字段白名单与脱敏说明**，不展示生成结果；静态页是只读快照，按钮禁用，不包含 Key 输入框，也不调用模型。
+- **体检 AI 当前状态：已通过模拟测试，并于 2026-12-31 完成真实 DeepSeek API 端到端成功调用验证。** 验证由维护者在本机页面填入自己的 Key 手动完成（模型 `deepseek-chat`）。401/402/429、上游错误、超时、非法 JSON、字段越界等错误分支仍主要由模拟上游的自动化测试覆盖，不等于所有真实异常路径都已验证。
+- **骗术雷达 AI 当前状态：已通过模拟测试（含白名单、错误映射与失败分支）；真实 DeepSeek 成功调用仍待验证。** 它复用同一套服务端调用与校验逻辑，但“体检 AI 真实验证成功”不等于“消息 AI 真实验证成功”；对外素材与文案不得把两者混在一起。
+- 静态演示页、离线工具页与 GIF 中的 AI 场景只展示**手动触发方式、字段白名单与脱敏说明**，不展示生成结果；静态页与离线页按钮禁用，不包含 Key 输入框，也不调用模型。
 - 真实版本的 AI 解读是**可选解释层**：需要你在本地页面或浏览器内存中填写自己的 Key（或让本地服务读取 `DEEPSEEK_API_KEY` 环境变量）。Key 不写入报告、不进入仓库、不出现在浏览器持久存储。
 - 如需自行验证，请只在本地使用自己的 Key；不要把 Key 发到 Issue、讨论区或对话里。AI 输出可能出错，不改变本地规则得出的评分与行动排序。
 
@@ -105,11 +138,26 @@ Before 来自内置演示报告（92/100，严重）。After 是“完成清单�
 
 > 如果核心邮箱数据源全部不可用，报告不会给出一个误导性的 0 分，而是显示“无法评估”，数据质量标为“不可用/部分完成”。
 
+### 骗术雷达风险指数怎么读
+
+骗术雷达同样使用 0–100 风险指数，**越高越危险**，由命中规则与可疑链接的分值相加并封顶 100：
+
+| 风险指数 | 等级 | 含义 |
+| --- | --- | --- |
+| ≥ 60 | 高度可疑 | 命中多项典型诈骗特征，先停止操作再核实 |
+| 16–59 | 存在可疑点 | 有需要警惕的信号，先别按对方指令操作 |
+| 1–15 | 低风险 | 仅命中少量弱特征；仍需结合语境判断 |
+| 0 | 暂未发现明显特征 | 规则未命中，不等于安全 |
+| — | 无法评估（信息不足） | 有效文本少于 12 字且未命中任何规则时，不做猜测 |
+
+链接静态检查的等级阈值为：高 ≥ 20 分、中 ≥ 10 分、低 > 0 分；它只分析 URL 字面特征，不访问、不解析页面内容。
+
 ## 它不做什么
 
 - 不是杀毒软件、防火墙、浏览器实时拦截器或 24 小时监控服务。
 - 不替你去除或删除已经泄露的数据；已公开的信息不会因为“体检”而消失，它只帮助你降低被利用的风险。
-- 不查询手机号、身份证号或国内社交平台；v0.1 不做批量查询、代查他人、撞库或任何开盒/社工库功能。
+- 不查询手机号、身份证号或国内社交平台；v0.1/v0.2 不做批量查询、代查他人、撞库或任何开盒/社工库功能。
+- 骗术雷达不访问或点开消息中的链接/二维码，不查手机号或账号，不做图片/语音真伪识别，也不保证 100% 识别诈骗；拿不准时请通过你自己找到的官方 App 或官方号码核实。
 - 不保证绝对安全，也不构成法律、合规或专业安全意见。
 - 演示数据、示意分值、测试结果都不应被当作对真实个人风险的承诺。
 
@@ -136,15 +184,17 @@ Before 来自内置演示报告（92/100，严重）。After 是“完成清单�
 
 静态演示页是独立的构建入口（`apps/web/demo.html` + `apps/web/src/StaticDemoApp.tsx`），**只导入内置 fixture、展示组件与 `html-to-image`**，不导入 `api.ts`、`HomePage.tsx` 或 `AiSection.tsx`；构建产物输出到 `apps/web/dist-demo`，部署到 GitHub Pages 时使用基础路径 `/exposure-radar/`。
 
+v0.2 在同一静态产物中增加第二个入口 `apps/web/check.html` + `apps/web/src/OfflineCheckApp.tsx`：浏览器直接运行 `@exposure-radar/core/message` 的纯规则引擎与 `MessageWorkbench`，不含本地服务工作线程或 AI 调用；`demo.html` 随后被改名为 `index.html` 作为 Pages 根页，`check.html` 保持原名。本地 Web 模式则在 `/#scam` 提供同一工作台，并由 `127.0.0.1` 服务承担可选 AI 与本地规则 API。
+
 ### 仓库结构
 
 ```text
 exposure-radar/
 ├── apps/
 │   ├── cli/                 # CLI 入口、本地 HTTP 服务、静态托管、Markdown 渲染
-│   └── web/                 # 本地 Web 界面 + 静态演示页 + 演示 fixture
+│   └── web/                 # 本地 Web 界面 + 静态演示页 + 离线骗术雷达页 + 演示 fixture
 ├── packages/
-│   └── core/                # 报告 schema、数据源适配器、评分、行动清单、AI 字段白名单
+│   └── core/                # 报告 schema、数据源适配器、评分、行动清单、骗术雷达规则引擎、AI 字段白名单
 ├── docs/
 │   ├── assets/              # Logo、截图、GIF、社交预览、分享卡、前后对比图
 │   ├── PRD.md               # 产品与验收记录
@@ -167,23 +217,23 @@ exposure-radar/
 
 ```bash
 pnpm typecheck
-pnpm test                 # 8 个测试文件，65 个通过（提交前请以实际输出为准）
+pnpm test                 # 13 个测试文件，109 个通过（提交前请以实际输出为准）
 pnpm build
 pnpm --filter @exposure-radar/web build:demo
-node scripts/verify-static-demo.mjs
+node scripts/verify-static-demo.mjs   # 120 项静态产物审计
 pnpm audit --audit-level high # 2026-12-31 本地结果：No known vulnerabilities found
 pnpm fixture:demo         # 由 performDemoScan() 重新生成静态演示 fixture
 ```
 
-- **核心引擎**：`packages/core` 不依赖具体 UI；所有外部请求可注入 `fetchImpl`，测试覆盖输入校验、各数据源成功/降级、评分与行动排序、AI 字段白名单与错误映射、Markdown/CLI 渲染与换行。
-- **CLI / 本地服务**：`apps/cli` 使用 Node 原生 HTTP 服务，仅监听 `127.0.0.1`；响应带 CSP、`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`；请求体上限 1MB，非只读 API 请求校验 Origin（仅允许本机页面），且不发送 CORS 许可头。
-- **CI**：`.github/workflows/ci.yml` 在 push/PR 时运行安装、类型检查、测试、构建与静态演示审计。
-- **GitHub Pages**：`.github/workflows/pages.yml` 仅构建并部署 `apps/web/dist-demo`；Pages 已启用（Source 为 GitHub Actions），2026-12-31 部署成功，线上地址为 <https://songlitu324-star.github.io/exposure-radar/>。
-- **真实 AI 调用**：2026-12-31 已由维护者在本地使用自己的 DeepSeek Key 完成一次真实 `deepseek-chat` 成功调用，并同步更新“AI 的真实状态与边界”；错误、限流与超时分支仍主要由模拟测试覆盖。
+- **核心引擎**：`packages/core` 不依赖具体 UI；所有外部请求可注入 `fetchImpl`，测试覆盖输入校验、各数据源成功/降级、评分与行动排序、AI 字段白名单与错误映射、Markdown/CLI 渲染与换行；骗术雷达含 18 条消息规则、链接静态词法检查、7 个虚构示例与消息 AI 白名单/错误映射测试。
+- **CLI / 本地服务**：`apps/cli` 使用 Node 原生 HTTP 服务，仅监听 `127.0.0.1`；响应带 CSP、`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`；请求体上限 1MB，非只读 API 请求校验 Origin（仅允许本机页面），且不发送 CORS 许可头。v0.2 新增 `/api/message/check`、`/api/message/ai/explain` API 与 `check-message` 子命令（支持文本参数或 stdin）。
+- **CI**：`.github/workflows/ci.yml` 在 push/PR 时运行安装、类型检查、测试、构建与静态产物审计（同时检查只读演示快照与离线骗术雷达页）。
+- **GitHub Pages**：`.github/workflows/pages.yml` 仅构建并部署 `apps/web/dist-demo`，包含只读体检快照（根页）与离线骗术雷达（`/check.html`）；2026-12-31 已启用（Source 为 GitHub Actions），线上入口为 <https://songlitu324-star.github.io/exposure-radar/> 与 <https://songlitu324-star.github.io/exposure-radar/check.html>。v0.2 首次上线后需重新验收更新后的 Pages 产物。
+- **真实 AI 调用**：2026-12-31 已由维护者在本地使用自己的 DeepSeek Key 完成一次体检 AI 的真实 `deepseek-chat` 成功调用；错误、限流与超时分支仍主要由模拟测试覆盖。**骗术雷达 AI 的真实成功调用尚未验证，当前只有模拟测试覆盖。**
 
 ## 素材与传播
 
-- 静态演示截图（7 张）、分享卡（3:4 与 9:16）、社交预览图（1280×640）、修复前后对比图（1280×640）与 15 秒 GIF 位于 [`docs/assets/`](./docs/assets/)。
+- 静态演示与 v0.2 截图（共 13 张：体检 7 张、骗术雷达新增 6 张 08–13）、分享卡（3:4 与 9:16）、社交预览图（1280×640）、修复前后对比图（1280×640）与 15 秒 GIF 位于 [`docs/assets/`](./docs/assets/)。其中 GIF 与社交预览仍为 v0.1 体检演示画面，v0.2 骗术雷达请看 `08`–`13` 截图。
 - 素材中的截图来自真实页面与内置虚构数据；分享卡固定带 `DEMO` 水印与“仅含演示数据”标签，不包含用户名、原始邮箱、AI 解读或证据原文。
 - 发布渠道、标题、检查清单与仍需手动执行的发布步骤见 [发布手册](./docs/LAUNCH_PLAYBOOK.md)。
 

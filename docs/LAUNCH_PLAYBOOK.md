@@ -3,17 +3,18 @@
 > 适用仓库：`exposure-radar` · 账号：`songlitu324-star`（涂松利）  
 > 仓库地址：<https://github.com/songlitu324-star/exposure-radar>  
 > 静态演示（2026-12-31 已上线）：<https://songlitu324-star.github.io/exposure-radar/><br>
-> 状态时间：2026-12-31（更新依赖审计、真实 DeepSeek 成功调用验证与 GitHub 远端上线状态）。**凡涉及 GitHub 远端、Pages、社交发布的项目，只有实际完成后才能勾选 `[x]`。**
+> 状态时间：2026-12-31（v0.2 本地实现与验证完成；**v0.2 尚未提交/推送，线上当前仍为 v0.1 的 A 只读演示快照**）。**凡涉及 GitHub 远端、Pages、社交发布的项目，只有实际完成后才能勾选 `[x]`；v0.2 的部署/线上验收记录在完成后补充。**
 
 ## 0. 一句话与基准事实
 
-- 中文定位：**暴露面雷达** — 反开盒体检。先看清公开泄露与公开资料暴露了什么，再按优先级加固。
+- 中文定位：**暴露面雷达** — 反开盒体检 + 骗术雷达。先看清公开泄露与公开资料暴露了什么，再按优先级加固；收到可疑信息时“先别点，先看清这句话。”
 - 英文定位：**Exposure Radar** — a local-first personal exposure checker.
-- 主标语：**先看清暴露，再决定加固。**
+- 主标语：**先看清暴露，再决定加固。** v0.2 新模块标语：**先别点，先看清这句话。**
 - 内置演示报告（`performDemoScan()`）：**风险指数 92/100 · 严重（越高越危险）**；7 个泄露来源 / 14 条泄露记录 / 10 类暴露信息 / 2 处公开资料痕迹；打码邮箱 `xi***@example.com`；数据源 5 个正常 + 1 个跳过；`ai: null`。
 - 修复前后示意：Before 92/100 严重 → After **18/100 较低（示意）**。After 是完成清单后的示意，**不代表产品会自动复测并降分**；不使用与分级不符的“32/100 较低”（在当前引擎中 32 属于“20–44 中等”）。
-- AI 对外统一表述：**已通过模拟测试，并于 2026-12-31 由维护者在本机使用真实 DeepSeek API Key 完成端到端成功调用验证（模型 `deepseek-chat`）**。错误分支仍以模拟测试为主；静态素材只展示 AI 面板、手动触发与脱敏说明，不展示用户真实生成结果。
-- 隐私精确表述：**本地引擎只生成已打码的报告；用户点击 AI 解读后，本地服务再按字段白名单裁剪出结构化摘要发送给模型。** 本地优先不等于完全离线；AI 摘要包含打码邮箱与汇总/发现/行动字段，不含原始邮箱、用户名、密码、证据原文、泄露来源名称或 Key。
+- **骗术雷达（v0.2）基准**：本地 Web `/#scam` 与离线页 `check.html`；18 条确定性文字规则、7 个全虚构示例（URL 仅 `.invalid`）；风险分数 0–100 越高越可疑，≥60 高度可疑、16–59 存在可疑点、1–15 低风险、0 暂未发现、无法评估；链接只做字面分析不访问、不可点击；不查询手机号/社工库，不做图片/语音/OCR/实时拦截。
+- **AI 对外统一表述（必须区分）**：**体检 AI** 已通过模拟测试，并于 2026-12-31 由维护者在本机使用真实 DeepSeek API Key 完成端到端成功调用验证（模型 `deepseek-chat`，成功路径；错误分支主要靠模拟测试）。**骗术雷达消息 AI 目前仅通过模拟测试，真实成功调用仍待验证。** 静态演示/离线页不调用模型、不展示生成结果。
+- 隐私精确表述：**本地引擎只生成已打码的体检报告或本地消息报告；用户手动点击 AI 解读后，本地服务再按字段白名单裁剪出结构化摘要发送给模型。** 体检 AI 摘要包含打码邮箱与汇总/发现/行动字段，不含原始邮箱、用户名、密码、证据原文、泄露来源名称或 Key；**消息 AI 不发送消息原文、证据片段、完整域名/URL、电话/验证码/密码、个人信息或 Key**。本地优先不等于完全离线；骗术雷达离线页则完全在浏览器内运行且零网络请求。
 
 ## 1. 资产清单（均已落盘）
 
@@ -29,13 +30,19 @@
 | 分享卡截图 | `docs/assets/05-share-card.png` | 1360×1114，浏览器实际导出的演示分享卡（含 DEMO 水印） | [x] |
 | 移动首页 | `docs/assets/06-mobile-home.png` | 780×1688（390×844 @2x） | [x] |
 | 移动报告 | `docs/assets/07-mobile-report.png` | 780×1688，scrollY=0 | [x] |
+| 骗术雷达工作台 | `docs/assets/08-scam-workbench.png` | 1440×980，本地 Web `/#scam` 输入页（v0.2） | [x] |
+| 骗术雷达报告 | `docs/assets/09-scam-report.png` | 1440×980，100/100 高度可疑示例（v0.2） | [x] |
+| 离线工具页 | `docs/assets/10-offline-tool.png` | 1440×980，`check.html` 离线输入页，顶栏标明零网络请求/不调用模型（v0.2） | [x] |
+| 离线报告 | `docs/assets/11-offline-report.png` | 1440×980，浏览器离线分析报告（v0.2） | [x] |
+| 移动骗术雷达 | `docs/assets/12-mobile-scam-workbench.png` | 780×1688（390×844 @2x），本地输入页 | [x] |
+| 移动骗术雷达报告 | `docs/assets/13-mobile-scam-report.png` | 780×1688，scrollY=0 | [x] |
 | 演示 GIF | `docs/assets/demo.gif` | 1280×720、15.0s、25 帧、10fps、255 色、约 3.67MB（3,852,922 字节）；只含静态 AI 禁用面板，不含生成结果 | [x] |
-| 社交预览图 | `docs/assets/social-preview.png` | 1280×640，含演示报告封面与“演示数据 · 92/100 高风险示例” | [x] |
+| 社交预览图 | `docs/assets/social-preview.png` | 1280×640，含演示报告封面与“演示数据 · 92/100 高风险示例”；**当前仍为 v0.1 A 画面**，v0.2 发布前如需换图应重生成 | [x] |
 | 修复前后示意 | `docs/assets/before-after-1280x640.png` | 1280×640；92 严重 → 18 较低（示意）+ 明确免责声明 | [x] |
 | 演示分享卡 3:4 | `docs/assets/share-card-demo-1080x1440.png` | 1080×1440；DEMO 水印、仅含演示数据、92 分风险构成 | [x] |
 | 演示分享卡 9:16 | `docs/assets/share-card-demo-1080x1920.png` | 1080×1920；同上，竖屏备用 | [x] |
 
-截图与分享卡均来自**静态演示页 / 内置虚构 fixture**，不含真实用户数据；分享卡只包含打码邮箱、风险等级、汇总数字与三件行动标题。GIF 为 1280×720，README 中用 Markdown 显示宽度 860。
+截图与分享卡均来自**静态演示页/离线页 / 内置虚构 fixture**，不含真实用户数据；分享卡只包含打码邮箱、风险等级、汇总数字与三件行动标题。01–07 已按 v0.2 入口重拍，08–13 为 v0.2 新增；`demo.gif`、`social-preview.png` 与 `before-after-1280x640.png` 仍为 v0.1 A 画面，文档中已如实说明。GIF 为 1280×720，README 中用 Markdown 显示宽度 860。
 
 ## 2. 仓库与 GitHub 设置（已完成的远端步骤与待维护者执行项）
 
@@ -82,23 +89,26 @@ git remote -v                   # origin https://github.com/songlitu324-star/exp
 
 ## 3. 本地发布前验证（已执行与待执行）
 
-### 已执行（2026-12-30 本地验收；2026-12-31 更新）
+### 已执行（2026-12-30 v0.1 本地验收；2026-12-31 更新至 v0.2）
 
-- [x] `pnpm typecheck` 通过。
-- [x] `pnpm test`：8 个测试文件、65 个测试通过。
-- [x] `pnpm build` 与 `pnpm --filter @exposure-radar/web build:demo` 通过。
-- [x] `node scripts/verify-static-demo.mjs` 通过（60 项检查，0 失败）：fixture 事实（92/严重、7/14/10/2、5 正常+1 跳过、ai null）、CSP `connect-src 'none'`、`/exposure-radar/` 基路径、产物不含 `/api/` 与 Key 输入相关标识、无原始演示标识符与真实 Key 样式字符串，包含 2026-12-31 真实验证状态且不含旧“真实调用待验证”文案。
+- [x] `pnpm typecheck` 通过（v0.2）。
+- [x] `pnpm test`：**13 个测试文件、109 个测试通过**（v0.2；A 原 65 项保持通过，新增消息引擎/URL/呈现/消息 AI/CLI 渲染/Server 共 44 项）。
+- [x] `pnpm build` 与 `pnpm --filter @exposure-radar/web build:demo` 通过（v0.2）。
+- [x] `node scripts/verify-static-demo.mjs` 通过：**120 项检查，0 失败**（双入口 `index.html` + `check.html`）：A fixture 事实（92/严重、7/14/10/2、5 正常+1 跳过、ai null）；两入口各自标题、CSP `connect-src 'none'`、`/exposure-radar/` 基路径；禁/必需字符串（`/api/`、Key 输入、原始标识符、Key 样式串、旧“真实调用待验证”文案；离线页含“骗术雷达 AI 的真实成功调用仍待验证”）；A 体检 AI 状态仍为 2026-12-31 已验证，B 消息 AI 未写为已验证。
 - [x] `pnpm audit --audit-level high`（2026-12-31）：退出码 0，输出 `No known vulnerabilities found`。
-- [x] 静态演示桌面（1440×900）与移动（390×844）E2E：无横向溢出、无外部请求、无控制台/页面错误；无真实输入控件；AI 按钮禁用且无生成结果；分享卡带 DEMO 水印与“仅含演示数据”；导出 PNG 成功；Escape 与焦点返回正常。
-- [x] 本地 Web 演示报告 E2E：`demo-report-0001` 导出 Markdown/JSON/PNG；AI 空 Key 校验、模态框焦点/滚动锁定、移动端 `scrollY=0`，无控制台错误。
-- [x] 演示 fixture 由 `performDemoScan()` 在构建期生成，时间固定为 2026-12-30T02:30:00.000Z。
-- [x] 截图、GIF、分享卡、社交预览图全部基于内置虚构数据；演示分享卡已统一加 DEMO 水印与“仅含演示数据”。
-- [x] **真实 DeepSeek 端到端成功调用（2026-12-31）**：维护者在本机页面填入自己的 Key 并点击生成，页面正常显示“AI 生成 · `deepseek-chat`”的总述、风险要点与行动建议；Key 未以明文写入仓库或素材。本次只验证成功路径，错误分支仍主要由模拟测试覆盖。
+- [x] v0.2 本地 E2E（无头 Edge/Playwright，1440×980 与 390×844 DPR2）：本地 `/#scam` 空提交校验；7 个虚构示例可填入；冒充公检法示例 100/100 高度可疑（6 项发现、0 链接、3 项先停手 + 3 项核实/应急）；假冒银行链接示例 100/100（5 项发现、1 个 `.invalid` 域名且不可点击）；正常验证码 0 分低风险；信息不足 unknown；本地消息 AI 空 Key 校验；MD/JSON 导出；桌面/移动端无横向溢出、移动报告 `scrollY=0`；无 console/page error。
+- [x] v0.2 离线页 `check.html` E2E：CSP `connect-src 'none'`、`Referrer-Policy: no-referrer`、零外部/失败请求、0 个真实输入/Key 控件、仅一个禁用生成按钮、无 AI 生成结果；A/本地示例可分析并导出 MD/JSON；与 `index.html` 双向链接正常。
+- [x] A 只读静态演示（`index.html`）回归：桌面 1440×900/移动 390×844 E2E 无横向溢出、无外部请求、无控制台/页面错误；0 个真实输入控件；AI 按钮禁用且无生成结果；分享卡带 DEMO 水印与“仅含演示数据”；导出 PNG 成功；Escape/焦点返回正常。
+- [x] 本地 A 体检回归：演示报告 `demo-report-0001` 导出 MD/JSON/PNG；AI 空 Key 校验、模态框焦点/滚动锁定、移动端 `scrollY=0`；真实零 Key 扫描按设计 `partial` 并如实标注不可用源（v0.1 已测）。
+- [x] 素材：01–07 已重拍（含 v0.2 入口/状态），08–13 为 v0.2 新增；全部虚构数据；`demo.gif`/社交预览/修复前后图仍为 v0.1 A 画面且已注明。
+- [x] **真实 DeepSeek 端到端成功调用（仅体检 AI，2026-12-31）**：维护者在本机页面填入自己的 Key 并点击生成，页面正常显示“AI 生成 · `deepseek-chat`”的总述、风险要点与行动建议；Key 未以明文写入仓库或素材。只验证成功路径，错误分支仍主要由模拟测试覆盖。**骗术雷达消息 AI 的真实成功调用尚未验证。**
 
 ### 仍需维护者本机执行
 
 - [ ] 在本机分别冒烟 `pnpm dev` 与 `pnpm start`（历史已测生产模式与 E2E；开发双进程模式尚未复测）。
 - [x] 2026-12-31 首次提交与 2026-12-31 文档同步前已人工检查 `git status` 与暂存清单：103 个首次提交文件中没有 `.env`、临时脚本、临时 Key、真实个人报告或未脱敏截图。
+- [ ] v0.2 变更提交、推送到 `main`，等待 CI/Pages 重新部署，并线上验收 `/` 与 `/check.html` 双入口（完成后在此记录 run 链接与验收结果）。
+- [ ] 如希望骗术雷达消息 AI 对外宣称真实验证：维护者需自行用 Key 在本机手动调用一次，确认结果可用后仅声明成功路径；否则保持“仅模拟测试，真实成功调用待验证”。
 
 ### 本地验证命令（最终一轮）
 
@@ -113,12 +123,12 @@ pnpm demo
 
 > 若在 Windows 上 CI 脚本没有 `pnpm` 命令，请使用已安装的 Node 24 + pnpm 11.28.5；本机验证使用了独立 pnpm 入口，不改变仓库配置。
 
-## 4. 真实 DeepSeek 验证记录（2026-12-31 已成功，仅本机）
+## 4. 真实 DeepSeek 验证记录（体检 AI，2026-12-31 已成功，仅本机）
 
 1. 2026-12-31，维护者在本机页面填入自己的 DeepSeek API Key（仅显示为圆点，不写入仓库、不对外分享），点击“生成 AI 深度解读”。
 2. 页面正常显示“AI 生成 · `deepseek-chat`”的总述、风险要点与行动建议；生成内容针对一份“数据质量部分完成、密码状态未检查”的低分报告，明确提示低分可能反映检查覆盖不完整，未据此宣称账号安全。
 3. 本次只验证了真实成功路径与页面展示；401/402/429、超时、非法 JSON 等错误分支仍由自动化模拟测试覆盖。真实调用依赖用户自备 Key，成功调用可能产生少量 token 费用。
-4. 已同步更新 README 中英文、PRD、PRIVACY、THREAT_MODEL、SECURITY、CHANGELOG、静态演示页文案与静态审计脚本；GIF 中的 AI 场景只展示手动触发、字段白名单与脱敏说明，不展示用户真实生成结果。
+4. 已同步更新 README 中英文、PRD、PRIVACY、THREAT_MODEL、SECURITY、CHANGELOG、静态演示页文案与静态审计脚本；GIF 中的 AI 场景只展示手动触发、字段白名单与脱敏说明，不展示用户真实生成结果。v0.2 文档进一步明确：**本条验证仅适用于体检 AI；骗术雷达消息 AI 仅通过模拟测试，真实成功调用仍待验证。**
 5. 复核要求：真实 Key 不得进入仓库、Issue、PR 或素材；如需再次截取真实结果，必须先确认不包含个人敏感数据并明确标注验证语境，不将单次输出包装成稳定效果承诺。
 
 ## 5. 发布日（T-0）操作清单
@@ -145,25 +155,25 @@ pnpm demo
 
 **V2EX（标题，节点：分享创造）**
 
-> 做了个本地优先的开源「反开盒体检」：输入邮箱，看清公开泄露与先修什么
+> 做了个本地优先的开源「反开盒体检 + 骗术雷达」：查邮箱暴露，也看清可疑短信
 
 正文要点：
 
 - 动机：公开泄露数据与公开资料让定向诈骗/撞库更容易；想做个不用把更多个人数据交给第三方的体检工具。
-- 做什么：本地 Web + CLI；零 Key 可用；聚合 LeakCheck、XposedOrNot、可选 HIBP、Pwned Passwords（k-匿名）、Gravatar、公开 GitHub 资料；输出风险指数（越高越危险）、Today Top 3 与 7 天加固清单。
+- 做什么：本地 Web + CLI；零 Key 可用；体检聚合 LeakCheck、XposedOrNot、可选 HIBP、Pwned Passwords（k-匿名）、Gravatar、公开 GitHub 资料，输出风险指数（越高越危险）、Today Top 3 与 7 天加固清单；v0.2 新增骗术雷达，粘贴可疑短信/聊天话术后按 18 条确定性文字规则给风险信号、先停手动作与官方核实路径，链接只做字面分析不访问。
 - 隐私：本地引擎生成已打码报告；Web 页面只连本机服务；无账号、无遥测、无持久化；AI 默认关闭，手动点击后只发白名单结构化摘要（含打码邮箱），详细发送表在 README/PRIVACY。
-- 现状与限制：v0.1.0 预发布；AI 解读为可选解释层，已于 2026-12-31 在本机用真实 DeepSeek API 成功调用验证（模型 `deepseek-chat`；成功路径已验证，错误分支主要靠模拟测试；需自备 Key、手动触发；静态演示不调用模型）；XposedOrNot 在某些网络会 403、Gravatar 可能超时，报告会如实标记“部分完成”；不查手机号/国内社媒、不做批量/他人查询，也不是杀毒软件。
-- 可直接体验：静态演示页（只读虚构数据，无真实扫描）＋源码与 README 链接；欢迎拍砖与提 Issue。
+- 现状与限制：v0.2.0 预发布。体检 AI 为可选解释层，已于 2026-12-31 在本机用真实 DeepSeek API 成功调用验证（模型 `deepseek-chat`；仅成功路径已验证，错误分支主要靠模拟测试；需自备 Key、手动触发）；**骗术雷达消息 AI 目前仅通过模拟测试，真实成功调用仍待验证**。静态演示与离线页均不调用模型。骗术雷达不能识别图片/语音/二维码，未命中不等于安全，结果不替代 110/96110 或官方 App 核实。XposedOrNot 在某些网络会 403、Gravatar 可能超时，报告会如实标记“部分完成”；不查手机号/国内社媒、不做批量/他人查询，也不是杀毒软件或实时拦截器。
+- 可直接体验：静态演示页（只读虚构数据，无真实扫描）与离线骗术雷达页 `check.html`（规则内置浏览器、零网络请求、无模型调用；上线状态以仓库实际部署为准）＋源码与 README 链接；欢迎拍砖与提 Issue。
 
 **Show HN（标题）**
 
 > Show HN: Exposure Radar – a local-first personal exposure checker
 
-正文要点：作者自述；what it does；static read-only demo link（明确 fictional data, no real scanning in demo）；repo link；data sent to providers table summary；AI opt-in field whitelist and current status: mock tests passed and a real DeepSeek success call was verified by the maintainer on 2026-12-31 (success path only; error paths mostly mocked)；known limitations；ask for feedback。注意：Show HN 允许作者在评论区参与，不要在标题加“vote for us”；确保你能回答技术问题。
+正文要点：作者自述；what it does — local-first exposure self-check plus v0.2 Scam Radar (18 deterministic text rules, link-literal analysis without opening links, local `/#scam` workbench, and a genuinely offline `check.html` page)；static read-only demo link（明确 fictional data, no real scanning in demo）；repo link；data sent to providers table summary；AI opt-in field whitelist and split status: the exposure-check AI's real DeepSeek success call was verified by the maintainer on 2026-12-31 (success path only; error paths mostly mocked), while the Scam Radar message AI has mock tests only and its real success call is still pending verification；known limitations (text-only, false positives/negatives, no image/voice/QR, not an official verification or blocking tool)；ask for feedback。注意：Show HN 允许作者在评论区参与，不要在标题加“vote for us”；确保你能回答技术问题。
 
 **Reddit（r/privacy / r/selfhosted）**
 
-- 标题方向：`Exposure Radar – local-first personal exposure self-check (open source, no telemetry; demo is a fictional fixture)`
+- 标题方向：`Exposure Radar – local-first exposure self-check + offline Scam Radar (open source, no telemetry; demo is a fictional fixture)`
 - 先查置顶规则与 self-promotion 要求；披露自己是作者；正文重点讲数据流、无遥测、数据源发送内容与当前限制；不要用夸大恐惧或“100% anonymous”措辞。
 
 ### 可选的内容选题（后续）
@@ -180,6 +190,9 @@ pnpm demo
 | 演示数据 | 7 来源 / 14 记录 / 10 类 / 2 处；5 正常 + 1 跳过；`ai: null` | “2 条记录 / 1 处痕迹 / 3 正常 1 降级 / ex***@example.com” |
 | 修复后 | 18/100 较低（示意），不自动复测降分 | 32/100 较低（与引擎分级不符）；暗示产品自动重扫描 |
 | AI 状态 | 已通过模拟测试，并于 2026-12-31 由维护者本机完成真实 DeepSeek 成功调用验证（成功路径；错误分支主要靠模拟测试）；静态页不展示生成结果 | “所有情况下真实可用”“实时 AI 解读效果”“AI 已替你判断风险” |
+| 骗术雷达 AI 状态（v0.2） | 仅通过模拟测试；真实成功调用仍待验证；离线页不调用模型、无生成结果 | “骗术雷达 AI 已真实验证”“离线也能调用模型” |
+| 骗术雷达结果 | 文字规则启发式；未命中 ≠ 安全；unknown 仅表示信息不足；链接不访问不可点击；不替代官方核实/报警 | “100% 拦截诈骗”“保证识别所有骗局”“它会自动打开/拦截链接” |
+| 离线页 | `check.html` 规则引擎内置浏览器、CSP `connect-src 'none'`、运行时零网络请求、无 Key/模型调用；首次加载静态资源来自 GitHub Pages | “完全不需要联网加载页面”“离线也能校验真实身份/链接” |
 | 发送给 AI | 打码邮箱 + 白名单结构化摘要 | “什么都不发”“只发本地” |
 | 数据源 | 本地优先 ≠ 完全离线；上游收到对应邮箱/哈希/用户名 | “完全离线”“100% 匿名” |
 | Pages | 2026-12-31 已上线；只读静态演示页，无真实扫描；线上验收通过 | “在线体检”“网页直接查邮箱” |

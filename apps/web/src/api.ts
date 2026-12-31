@@ -1,4 +1,5 @@
-import type { AIExplanation, Report } from "@exposure-radar/core";
+import type { AIExplanation, MessageAiExplanation, MessageReport, Report } from "@exposure-radar/core";
+import type { MessageCheckInput } from "@exposure-radar/core/message";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -104,6 +105,30 @@ export async function explainReport(
   const body = apiKey ? { report, apiKey } : { report };
   const data = await request<{ ok: true; explanation: AIExplanation }>(
     "/api/ai/explain",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body)
+    }
+  );
+  return data.explanation;
+}
+
+export function checkMessage(input: MessageCheckInput): Promise<MessageReport> {
+  return request<MessageReport>("/api/message/check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(input)
+  });
+}
+
+export async function explainMessage(
+  report: MessageReport,
+  apiKey?: string
+): Promise<MessageAiExplanation> {
+  const body = apiKey ? { report, apiKey } : { report };
+  const data = await request<{ ok: true; explanation: MessageAiExplanation }>(
+    "/api/ai/message-explain",
     {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },

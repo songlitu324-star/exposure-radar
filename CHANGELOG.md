@@ -2,6 +2,37 @@
 
 本项目遵循“重要变更均记录”的原则；版本号采用语义化版本。尚未发布到 npm 与创建 Git tag 的条目会明确标注“预发布/未发布”。
 
+## [0.2.0] — 2026-12-31（预发布，尚未打包发布）
+
+### Added
+
+- **骗术雷达（Scam Radar）核心引擎**（`@exposure-radar/core` 的 `message/` 与 `message-ai.ts`）：18 条确定性文字规则、风险等级（high/medium/low/unknown）、固定 0–100 风险指数（越高越可疑；≥60 high、16–59 medium、1–15 low、unknown 信息不足）；逐条命中的原文证据片段与 3 动作方向（停手/核实/应急）；7 个全虚构示例（链接仅用 `.invalid` 保留域）。
+- **链接静态检查**：只对消息中的 URL/域名做字面解析（短链、IP 直连、可疑 TLD、诱导词与敏感参数等），不访问、不请求、不生成可点击超链接；高风险 ≥20 / 中 ≥10 / 低 >0。
+- **消息 AI 白名单**：`buildMessageAiPayload(report)` 只包含风险等级/分数/标签、渠道、自称、汇总计数、发现类别/严重度/标题/分值与行动标题；不发送消息原文、证据片段、完整域名/URL、电话/验证码/密码、个人信息或 Key；输出为严格 Zod 校验的 JSON。**仅通过模拟测试，真实 DeepSeek 成功调用仍待验证。**
+- **CLI**：新增 `exposure-radar check-message [text]`（省略或 `-` 读 stdin），支持 `--channel`、`--identity`、`--ai`、`--json`、`--md`、`--out <file>`；打印中文风险报告或 Markdown/JSON，`--ai` 仅发白名单摘要；CLI/包版本升至 `0.2.0`。
+- **本地 HTTP API**：新增 `POST /api/message/check` 与 `POST /api/message/ai/explain`；与既有接口共用回环监听、Origin 校验、1MB 请求体上限、`no-store` 与安全头；A 模块既有 API 保持兼容。
+- **本地 Web 骗术雷达（`/#scam`）**：输入区（5000 字上限、渠道/自称下拉、7 个示例卡）、报告页（风险指数、立即行动两栏、发现列表、链接静态卡、应急指引、可选消息 AI）、Markdown/JSON 本地导出；导航与首页加入 B 入口。
+- **真正离线页（`check.html`）**：独立入口将纯规则 `analyzeMessage` 直接打进浏览器，不使用本地 API、Key 输入或模型；CSP `connect-src 'none'`、零网络请求；与只读演示 `index.html` 双向链接，明示“未命中不等于安全”。
+- **静态演示双入口**：`apps/web/vite.config.ts` 配置 `demo.html`（A 只读演示）与 `check.html`（B 离线工具）；构建后 `demo.html` 重命名为 `index.html`；两者共享视觉资源但只加载各自所需组件。
+- **测试与审计**：新增消息引擎、URL 静态检查、消息呈现、消息 AI 白名单与 CLI/Server 测试；总测试 **13 个文件、109 项**全部通过；`scripts/verify-static-demo.mjs` 升级为双入口审计（**120 项检查**）；离线页/本地页 E2E 实测无外部请求、无 console/page error。
+- **素材**：新增 `docs/assets/08-scam-workbench.png`、`09-scam-report.png`、`10-offline-tool.png`、`11-offline-report.png`、`12-mobile-scam-workbench.png`、`13-mobile-scam-report.png`；重拍 `01-home.png`、`02-report-overview.png`、`03-top3-actions.png`、`04-ai-redacted.png`、`05-share-card.png`、`06-mobile-home.png`、`07-mobile-report.png` 以包含 v0.2 入口/状态；全部使用虚构数据。
+- **文档**：中英文 README、PRD、PRIVACY、THREAT_MODEL、SECURITY、CONTRIBUTING、LAUNCH_PLAYBOOK、GOOD_FIRST_ISSUES 与本文件同步 v0.2 范围、数据流、AI 状态与限制；明确区分“体检 AI 已真实验证 / 骗术雷达消息 AI 仍待真实成功验证”。
+
+### Changed
+
+- 应用名称保留「暴露面雷达」，副标识更新为“暴露体检 · 骗术雷达 · v0.2”；首页 Hero 与只读演示页新增“新增 · 骗术雷达”入口，原反开盒体检流程不变。
+- 离线页 AI 区为纯说明（不含 Key 输入/模型调用）；本地 Web 消息 AI 需手动点击并有 Key 校验；静态页 E2E 要求“仅一个禁用按钮、无生成结果”。
+- 修复本地 Web 移动端进入报告后停在半页的问题：消息报告切换使用 `useLayoutEffect` 立即 `scrollToTop({behavior:"instant"})`，390×844 下实测 `scrollY=0`。
+- A 体检 AI 真实成功调用验证与状态更新仅适用于体检 AI；本轮没有执行或伪造骗术雷达消息 AI 的真实成功调用。
+
+### Known limitations
+
+- **骗术雷达消息 AI 真实状态**：仅通过模拟测试；真实 DeepSeek 成功调用尚待维护者使用自己的 Key 手动验证。对外文案不得将其写为“已验证/真实可用”。
+- 骗术雷达基于文字特征，不识别图片/语音/视频/二维码；不访问链接，不验证身份/号码/域名真实归属；可能误报或漏报，报告中的 `unknown` 仅表示信息不足，不代表安全。
+- 本地 API 无鉴权、无速率限制，只应监听回环地址；不要把 4318 暴露到公网/共享网络。离线页首次加载静态资源仍来自 GitHub Pages，托管平台按规则记录常规访问日志。
+- `demo.gif`、`social-preview.png`、`before-after-1280x640.png` 仍为 v0.1 A 画面，未伪造为 v0.2 新界面；Pages 线上 v0.2（含 `check.html`）以推送后的部署验收记录为准。
+- 仍需维护者手动执行：`pnpm dev` 双进程与 `pnpm start` 冒烟、社交平台发帖、GitHub Release、npm 发布/Git tag；仓库 Topics、Social preview、Private vulnerability reporting、分支保护与 GOOD_FIRST_ISSUES 中 Issue 的创建。
+
 ## [0.1.0] — 2026-12-30（预发布，尚未打包发布）
 
 ### Added
