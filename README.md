@@ -47,8 +47,8 @@ pnpm demo
 
 在 Web 界面中也可以点击 **“查看演示报告”**，直接体验内置虚构数据；不需要邮箱、不需要 Key、不需要联网。
 
-- **在线静态演示（部署后）**：<https://songlitu324-star.github.io/exposure-radar/>  
-  这是只加载内置 fixture 的只读页面，不包含真实查询逻辑、API 客户端或 Key 输入框，CSP 为 `connect-src 'none'`。如果链接暂时打不开，请先按 [发布手册](./docs/LAUNCH_PLAYBOOK.md) 在 GitHub 仓库中启用 Pages。
+- **在线静态演示（2026-12-31 已上线）**：<https://songlitu324-star.github.io/exposure-radar/><br>
+  这是只加载内置 fixture 的只读页面，不包含真实查询逻辑、API 客户端或 Key 输入框，CSP 为 `connect-src 'none'`。体验说明、验收证据与仍需手动执行的发布步骤见 [发布手册](./docs/LAUNCH_PLAYBOOK.md)。
 - **本地 CLI 体检**：
 
 ```bash
@@ -178,14 +178,14 @@ pnpm fixture:demo         # 由 performDemoScan() 重新生成静态演示 fixtu
 - **核心引擎**：`packages/core` 不依赖具体 UI；所有外部请求可注入 `fetchImpl`，测试覆盖输入校验、各数据源成功/降级、评分与行动排序、AI 字段白名单与错误映射、Markdown/CLI 渲染与换行。
 - **CLI / 本地服务**：`apps/cli` 使用 Node 原生 HTTP 服务，仅监听 `127.0.0.1`；响应带 CSP、`X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`；请求体上限 1MB，非只读 API 请求校验 Origin（仅允许本机页面），且不发送 CORS 许可头。
 - **CI**：`.github/workflows/ci.yml` 在 push/PR 时运行安装、类型检查、测试、构建与静态演示审计。
-- **GitHub Pages**：`.github/workflows/pages.yml` 仅构建并部署 `apps/web/dist-demo`；开启 Pages（Source 选择 GitHub Actions）后生效。
-- **真实 AI 调用**：发布前需由维护者在本地使用自己的 DeepSeek Key 手测一次，并据实更新“AI 的真实状态与边界”。
+- **GitHub Pages**：`.github/workflows/pages.yml` 仅构建并部署 `apps/web/dist-demo`；Pages 已启用（Source 为 GitHub Actions），2026-12-31 部署成功，线上地址为 <https://songlitu324-star.github.io/exposure-radar/>。
+- **真实 AI 调用**：2026-12-31 已由维护者在本地使用自己的 DeepSeek Key 完成一次真实 `deepseek-chat` 成功调用，并同步更新“AI 的真实状态与边界”；错误、限流与超时分支仍主要由模拟测试覆盖。
 
 ## 素材与传播
 
 - 静态演示截图（7 张）、分享卡（3:4 与 9:16）、社交预览图（1280×640）、修复前后对比图（1280×640）与 15 秒 GIF 位于 [`docs/assets/`](./docs/assets/)。
 - 素材中的截图来自真实页面与内置虚构数据；分享卡固定带 `DEMO` 水印与“仅含演示数据”标签，不包含用户名、原始邮箱、AI 解读或证据原文。
-- 发布渠道、标题、检查清单与当前未完成的手动步骤见 [发布手册](./docs/LAUNCH_PLAYBOOK.md)。
+- 发布渠道、标题、检查清单与仍需手动执行的发布步骤见 [发布手册](./docs/LAUNCH_PLAYBOOK.md)。
 
 <details>
 <summary>分享卡示意（3:4，仅含演示数据）</summary>

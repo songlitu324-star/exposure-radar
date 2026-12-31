@@ -2,7 +2,7 @@
 
 > 版本：v0.1（预发布）  
 > 更新日期：2026-12-31  
-> 状态：第 1–5 步均已实施；本地验证、依赖审计与真实 DeepSeek 成功调用验证完成（2026-12-31）。待维护者推送仓库、启用 GitHub Pages 并发布内容（详见 `docs/LAUNCH_PLAYBOOK.md`）；AI 解读已在维护者本机完成真实 DeepSeek API 端到端成功调用验证。  
+> 状态：第 1–5 步均已实施；本地验证、依赖审计、真实 DeepSeek 成功调用验证与 GitHub 远端上线验收完成（2026-12-31）。公开仓库、CI 与 Pages 静态演示均已上线；AI 解读已在维护者本机完成真实 DeepSeek API 端到端成功调用验证；剩余手动发布事项见 `docs/LAUNCH_PLAYBOOK.md`。<br>
 > 许可证：MIT
 
 ## 1. 产品概述
@@ -298,7 +298,7 @@ F:\个人ai安全防护助手
 | 2 | core 引擎（providers/评分/行动/脱敏/AI/Markdown/fixture）+ 单元测试 | 完成 |
 | 3 | CLI（scan/demo/serve 终端体验、导出、演示 fixture） | 完成：build、demo、JSON/Markdown 导出与非法输入验证通过 |
 | 4 | 本地 Web UI（首页/加载/报告/AI/导出/分享卡）+ API + 浏览器验收 | 完成：桌面与 390px 浏览器验收通过；2026-12-31 维护者在本机使用真实 DeepSeek Key 完成端到端成功调用验证（`deepseek-chat`） |
-| 5 | 包装与宣传（README 首屏、截图/GIF、演示页、发布素材、渠道计划） | 已实施（本地）：中英 README、Logo、7 张静态演示截图、15 秒 GIF、社交预览/修复前后示意/分享卡、静态演示页、隐私/威胁模型/发布手册等文档、Issue/PR 模板、CI 与 Pages 工作流、静态审计脚本均已落盘；2026-12-31 完成真实 DeepSeek 成功调用验证并同步全部对外文案与素材；**待维护者创建远端仓库、启用 Pages 并完成线上验收与发布** |
+| 5 | 包装与宣传（README 首屏、截图/GIF、演示页、发布素材、渠道计划） | 已完成本地包装与远端上线：中英 README、Logo、7 张静态演示截图、15 秒 GIF、社交预览/修复前后示意/分享卡、静态演示页、隐私/威胁模型/发布手册等文档、Issue/PR 模板、CI 与 Pages 工作流、静态审计脚本均已落盘；2026-12-31 完成真实 DeepSeek 成功调用验证并同步全部对外文案与素材；**2026-12-31 已完成远端建仓、首次推送、CI/Pages 成功部署与线上桌面/移动端验收**；社交发帖、GitHub Release 与 `pnpm dev`/`pnpm start` 冒烟等手动事项待执行 |
 
 **验收记录（2026-12-30）**：`pnpm typecheck` 通过；`pnpm test` 8 个文件、65 项测试全部通过；`pnpm build` 通过。生产 `serve` 模式下用无头 Chrome 在 1440px 与 390px 宽度完成演示流程、导出、分享卡与移动端验收，无控制台错误、无页面异常、浏览器无外部请求；真实零 Key 扫描（`test@example.com`）按设计返回 `partial` 并如实标注不可用数据源。
 
@@ -312,7 +312,8 @@ F:\个人ai安全防护助手
 - 中英文 README 命名：`README.md`（中文默认）互链 `README.en.md`；GitHub 账号与链接使用 `songlitu324-star/exposure-radar`，不包含任何用户名占位符。
 - 依赖审计：2026-12-31 执行 `pnpm audit --audit-level high`，退出码 0，输出 `No known vulnerabilities found`。
 - **真实 DeepSeek 端到端成功调用（2026-12-31）**：维护者在本机页面填入自己的 DeepSeek API Key 并点击“生成 AI 深度解读”，界面正常显示“AI 生成 · deepseek-chat”的总述、风险要点与行动建议（截图中 Key 仅以圆点显示，未分享明文）；成功路径已真实验证，401/402/429、超时、非法 JSON 等错误分支仍主要由模拟测试覆盖。静态演示页与发布素材仍不展示生成结果。
-- **尚未执行（保持未勾选）**：Git 初始化/提交/推送；GitHub 仓库创建、Pages 启用与线上验收；GitHub Actions 远端实际运行；`pnpm dev` 双进程冒烟；社交平台发帖与 Release 发布。
+- **远端上线与线上验收（2026-12-31）**：公开仓库 <https://github.com/songlitu324-star/exposure-radar> 已创建并推送 `main`，首次提交 `8602ed4`（`chore: initial public release v0.1.0`）；仓库级 Git 身份，未改全局配置。GitHub Actions 均实际通过：CI run `#52792211682`（<https://github.com/songlitu324-star/exposure-radar/actions/runs/52792211682>）与 Pages 部署 run `#52792211798` 第 2 次运行（<https://github.com/songlitu324-star/exposure-radar/actions/runs/52792211798>，首次因 Pages 未启用失败，启用后重跑成功）。静态演示已上线：<https://songlitu324-star.github.io/exposure-radar/>。2026-12-31 用无头 Edge 在 1440×980 与 390×844（DPR2）视口对线上页面验收：HTTP 200；0 个输入控件；92/100 严重与 7/14/10/2 数据；4 个发现、3 项今日行动、6 项后续计划；AI 按钮禁用、展示 2026-12-31 真实验证状态且无生成结果；DEMO 水印与“仅含演示数据”分享卡、PNG 导出成功；CSP `connect-src 'none'`；无外部请求、无失败请求、无控制台/页面错误、无横向溢出。
+- **尚未执行（保持未勾选）**：`pnpm dev` 双进程与 `pnpm start` 冒烟；社交平台发帖与 GitHub Release 发布；仓库 Topics、Social preview、Private vulnerability reporting、分支保护；`docs/GOOD_FIRST_ISSUES.md` 中的 Issue 创建（`good first issue` 标签已存在，当前 0 个 Issue）；npm 发布与 Git tag（版本仍为预发布）。
 
 **v0.1 之后可考虑**（不在本次实现范围）：本地模型支持（Ollama 等）、历史上报对比、浏览器扩展、邮箱别名服务集成、可选的本地加密保存、更多免费数据源、英文界面、Gravatar/GitHub 字段明细展示开关、删除/追踪类合规处置清单。
 

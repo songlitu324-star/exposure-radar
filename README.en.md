@@ -47,8 +47,8 @@ pnpm demo
 
 In the web UI, click **“查看演示报告” (View demo report)** to explore the built-in fictional report without an email address, API key, or network access.
 
-- **Static demo (once deployed)**: <https://songlitu324-star.github.io/exposure-radar/>  
-  This read-only page loads only the built-in fixture. It contains no real scanning logic, API client, or key input, and its CSP sets `connect-src 'none'`. If the link is not live yet, enable Pages as described in the [launch playbook](./docs/LAUNCH_PLAYBOOK.md).
+- **Static demo (live since 2026-12-31)**: <https://songlitu324-star.github.io/exposure-radar/><br>
+  This read-only page loads only the built-in fixture. It contains no real scanning logic, API client, or key input, and its CSP sets `connect-src 'none'`. Acceptance evidence and the remaining manual launch steps are in the [launch playbook](./docs/LAUNCH_PLAYBOOK.md).
 - **CLI check**:
 
 ```bash
@@ -173,14 +173,14 @@ pnpm fixture:demo         # regenerate the static demo fixture from performDemoS
 - **Core engine**: `packages/core` is UI-independent; external requests accept an injectable `fetchImpl`. Tests cover input validation, provider success/degradation paths, scoring and action ordering, AI field whitelisting and error mapping, Markdown rendering, and CLI line wrapping.
 - **CLI / local server**: `apps/cli` uses Node's native HTTP server and binds only to `127.0.0.1`. Responses include CSP, `X-Content-Type-Options`, `Referrer-Policy`, and `X-Frame-Options`; request bodies are capped at 1 MB, non-read-only API requests validate Origin (local pages only), and no CORS permission headers are sent.
 - **CI**: `.github/workflows/ci.yml` runs install, typecheck, tests, build, and the static-demo audit on push and pull requests.
-- **GitHub Pages**: `.github/workflows/pages.yml` builds and deploys only `apps/web/dist-demo`; it works after Pages is enabled with GitHub Actions as the source.
-- **Real AI call**: before release, the maintainer should manually verify one call with their own DeepSeek key and update the AI status based on the result.
+- **GitHub Pages**: `.github/workflows/pages.yml` builds and deploys only `apps/web/dist-demo`. Pages is enabled with GitHub Actions as the source and deployed successfully on 2026-12-31 at <https://songlitu324-star.github.io/exposure-radar/>.
+- **Real AI call**: on 2026-12-31, the maintainer verified one successful real `deepseek-chat` call locally with their own DeepSeek key and updated the AI status accordingly. Error, rate-limit, and timeout branches remain covered mainly by mocked tests.
 
 ## Assets and outreach
 
 - Seven static-demo screenshots, share cards (3:4 and 9:16), a 1280×640 social preview, a 1280×640 before/after illustration, and the 15-second GIF live in [`docs/assets/`](./docs/assets/).
 - Screenshots come from the real pages and built-in fictional data. Share cards always carry a `DEMO` watermark and a “仅含演示数据” (demo data only) label, with no usernames, raw email addresses, AI interpretation, or raw evidence.
-- Launch channels, post titles, checklists, and manual steps that are still pending are documented in the [launch playbook](./docs/LAUNCH_PLAYBOOK.md) (Chinese).
+- Launch channels, post titles, checklists, and the manual launch steps that are still pending are documented in the [launch playbook](./docs/LAUNCH_PLAYBOOK.md) (Chinese).
 
 <details>
 <summary>Demo share card (3:4, demo data only)</summary>

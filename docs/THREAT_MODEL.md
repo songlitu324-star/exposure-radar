@@ -82,6 +82,7 @@ Primary assets are the user's raw identifiers (email, password, usernames, API k
 - [x] README/PRIVACY/素材统一披露 AI 状态（2026-12-31 真实成功调用已验证），GIF 与静态页不展示生成结果。
 - [x] 2026-12-31 维护者使用自己的 DeepSeek Key 在本机完成真实成功调用验证并更新 AI 状态说明（Key 未分享/入库）；错误分支仍以模拟测试为主。
 - [x] 2026-12-31 运行 `pnpm audit --audit-level high`：exit 0，`No known vulnerabilities found`。
-- [ ] 确认 Pages 已启用、仓库 About/description/topics/社交预览已设置，且未把 `.env`、真实 Key 或个人数据提交入库。
+- [x] 确认 GitHub Pages 已启用（2026-12-31 部署成功）、仓库 Description 与 Website 已设置；首次提交的 103 个文件中未包含 `.env`、真实 Key 或个人数据。
+- [ ] 仓库 Topics、Social preview、Private vulnerability reporting 与分支保护尚未设置；`docs/GOOD_FIRST_ISSUES.md` 中的 Issue 尚未创建。
 
 最后更新：2026-12-31 · 适用版本 v0.1.0

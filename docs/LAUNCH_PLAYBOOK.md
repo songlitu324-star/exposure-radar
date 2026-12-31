@@ -2,8 +2,8 @@
 
 > 适用仓库：`exposure-radar` · 账号：`songlitu324-star`（涂松利）  
 > 仓库地址：<https://github.com/songlitu324-star/exposure-radar>  
-> 静态演示（启用 Pages 后）：<https://songlitu324-star.github.io/exposure-radar/>  
-> 状态时间：2026-12-31（更新依赖审计与真实 DeepSeek 成功调用验证）。**凡涉及 GitHub 远端、Pages、社交发布的项目，只有实际完成后才能勾选 `[x]`。**
+> 静态演示（2026-12-31 已上线）：<https://songlitu324-star.github.io/exposure-radar/><br>
+> 状态时间：2026-12-31（更新依赖审计、真实 DeepSeek 成功调用验证与 GitHub 远端上线状态）。**凡涉及 GitHub 远端、Pages、社交发布的项目，只有实际完成后才能勾选 `[x]`。**
 
 ## 0. 一句话与基准事实
 
@@ -37,47 +37,48 @@
 
 截图与分享卡均来自**静态演示页 / 内置虚构 fixture**，不含真实用户数据；分享卡只包含打码邮箱、风险等级、汇总数字与三件行动标题。GIF 为 1280×720，README 中用 Markdown 显示宽度 860。
 
-## 2. 仓库与 GitHub 设置（待维护者执行）
+## 2. 仓库与 GitHub 设置（已完成的远端步骤与待维护者执行项）
 
-### 2.1 本地提交并推送
+### 2.1 本地提交并推送（2026-12-31 已完成）
 
-当前本地目录不是 Git 仓库；如本机尚未配置 Git 身份，请先设置你自己的 `user.name` 与 GitHub 邮箱/隐私邮箱，然后：
+本目录已初始化为 Git 仓库并推送到公开仓库。仅在本仓库设置了 `user.name=涂松利` 与 GitHub noreply 邮箱（`249601143+songlitu324-star@users.noreply.github.com`），未改全局 Git 配置。首次提交为 `8602ed4`（`chore: initial public release v0.1.0`，103 个文件），`main` 已跟踪 `origin/main`；`.env`、`node_modules`、`apps/web/dist`、`apps/web/dist-demo`、本地 `.memsearch/` 与临时脚本均未入库。
 
 ```powershell
 cd F:\个人ai安全防护助手
-git init -b main
-git add .
-git status                      # 确认没有 .env、真实 Key、node_modules、dist、临时文件
-git commit -m "feat: initial Exposure Radar v0.1.0"
-git remote add origin https://github.com/songlitu324-star/exposure-radar.git
-git push -u origin main
+git status                      # main...origin/main，工作区干净
+git remote -v                   # origin https://github.com/songlitu324-star/exposure-radar.git
 ```
 
-提交前检查：`.env` 未入库；`apps/web/dist`、`apps/web/dist-demo` 与本地 `.memsearch/` 不入库（构建产物由 CI 生成）；`docs/assets/` 入库；`pnpm-lock.yaml` 入库。`git status` 中不应出现 `C:\Users\tuson\AppData\Local\Temp\...` 下的任何临时脚本。
+首次推送时的网络记录：本机系统代理（VPN，`127.0.0.1:19828`）未自动用于 Git，直接推送出现连接重置；经该代理使用 `git -c http.proxy=http://127.0.0.1:19828 -c https.proxy=http://127.0.0.1:19828 push -u origin main` 成功，未持久化修改 Git 代理配置。若后续推送遇到连接问题，请先确认网络/代理再重试。
 
-> 远端仓库需先在 GitHub 创建为公开仓库 `songlitu324-star/exposure-radar`（空仓库，不初始化 README）。不要使用强制推送覆盖他人分支。
+> 远端仓库为公开仓库 `songlitu324-star/exposure-radar`，默认分支 `main`。不要使用强制推送覆盖他人分支。
 
 ### 2.2 仓库页面设置
 
-- [ ] **About → Description** 建议填写：`反开盒体检：本地优先的个人暴露面自查工具，看清公开泄露与公开资料暴露，今天先修什么。`（可附英文关键词）
-- [ ] **Website**：`https://songlitu324-star.github.io/exposure-radar/`
-- [ ] **Topics**：`privacy`、`security`、`osint`、`self-hosted`、`personal-security`、`local-first`、`typescript`、`react`、`vite`、`ai`、`deepseek`（GitHub topics 通常为小写连字符）
-- [ ] **Social preview**：上传 `docs/assets/social-preview.png`（1280×640）
-- [ ] **Issues** 开启；**Discussions** 可选
-- [ ] **Security → Private vulnerability reporting** 开启（`SECURITY.md` 中的私密报告入口可用）
-- [ ] **Actions → General**：允许 GitHub Actions；Pages 部署所需权限已在工作流中声明（`pages: write`、`id-token: write`）
-- [ ] **Settings → Pages**：Source 选 **GitHub Actions**；首次等待 `Deploy static demo to GitHub Pages` 工作流成功，再打开上面的 Pages 地址
-- [ ] **Branches / Rulesets**（可选但推荐）：保护 `main`，要求 `CI / Typecheck, test, build and static-demo audit` 通过、禁止强制推送
-- [ ] 首次推送后查看 **Actions**：`CI` 与 `Deploy static demo to GitHub Pages` 均实际跑通（本地只验证了本地命令与脚本，远端 Actions 尚未运行）
+- [x] **About → Description**：实际设置为：`Local-first personal exposure check: breach lookup + public profile review → risk score and an actionable hardening plan. Optional AI explanation; redacted summaries only. TypeScript · MIT`
+- [x] **Website**：`https://songlitu324-star.github.io/exposure-radar/`
+- [ ] **Topics**：尚未设置（建议：`privacy`、`security`、`osint`、`self-hosted`、`personal-security`、`local-first`、`typescript`、`react`、`vite`、`ai`、`deepseek`）
+- [ ] **Social preview**：尚未上传 `docs/assets/social-preview.png`（1280×640）
+- [x] **Issues** 已开启
+- [ ] **Discussions** 未开启（可选）
+- [ ] **Security → Private vulnerability reporting** 尚未启用（2026-12-31 API 返回 `enabled: false`；启用前 `SECURITY.md` 使用维护者主页联系作为回退）
+- [x] **Actions → General**：GitHub Actions 已允许并实际运行；Pages 部署所需权限已在工作流中声明（`pages: write`、`id-token: write`）
+- [x] **Settings → Pages**：Source 为 **GitHub Actions**；`Deploy static demo to GitHub Pages` 已成功
+- [ ] **Branches / Rulesets**（可选但推荐）：尚未保护 `main`
+- [x] **Actions 实际运行**：CI（run `#52792211682`）成功；Pages 工作流（run `#52792211798`，第 2 次运行）成功（2026-12-31）。
+
+> 已核对（2026-12-31，GitHub API 与设置查询）：`has_pages=true`、`pages.build_type=workflow`、`has_issues=true`、`has_discussions=false`、`has_projects=false`、`has_wiki=false`、`topics=[]`；`good first issue` 标签存在，但当前 Issue 数为 0。
 
 ### 2.3 Pages 验收（远程）
 
-- [ ] 页面标题与品牌正确；登录非 GitHub 账号或无痕窗口可见
-- [ ] 首屏显示“静态演示 · 只读”与“内置演示报告”；不存在真实输入框、Key 输入框或“开始体检”按钮
-- [ ] DevTools Network 中只有本站静态资源；`fetch`/XHR/WebSocket 无请求
-- [ ] 打开演示报告；AI 面板按钮禁用，显示“已通过模拟测试，并于 2026-12-31 完成真实 DeepSeek 调用验证”，无生成结果
-- [ ] 分享卡有 DEMO 水印与“仅含演示数据”；导出 PNG 成功
-- [ ] Console 无 CSP 报错（重点检查 `connect-src 'none'` 与资源路径）
+- [x] 页面标题与品牌正确；未登录 GitHub 的无头浏览器可见（2026-12-31 线上验收）
+- [x] 首屏显示“静态演示 · 只读”与“内置演示报告”；不存在真实输入框、Key 输入框或“开始体检”按钮（0 个 input/textarea/select）
+- [x] 仅加载本站静态资源；`outsideRequests=[]`、`failedRequests=[]`，CSP 为 `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'`
+- [x] 打开演示报告；AI 面板按钮禁用，显示“已通过模拟测试，并于 2026-12-31 完成真实 DeepSeek 调用验证”，无 Key 输入、无生成结果
+- [x] 分享卡有 DEMO 水印、“仅含演示数据”标签与“演示数据 · 高风险示例”；导出 PNG 成功（桌面 1,457,047 字节 / 移动 1,454,056 字节）
+- [x] Console 无 CSP 报错（`consoleIssues=[]`、`pageErrors=[]`）
+
+> 证据：2026-12-31 `smoke-online.mjs` 经本机代理对 <https://songlitu324-star.github.io/exposure-radar/> 执行桌面 1440×980 与移动 390×844（DPR2）验收：HTTP 200；标题“暴露面雷达 · 静态演示”；报告 92/100 严重、7 个泄露来源 / 14 条泄露记录 / 10 类暴露信息 / 2 处公开资料痕迹、4 个发现、3 项今日行动、6 项后续计划；返回首页 hash 清空；`scrollWidth === innerWidth`；Escape 关闭分享卡成功。
 
 ## 3. 本地发布前验证（已执行与待执行）
 
@@ -96,8 +97,8 @@ git push -u origin main
 
 ### 仍需维护者本机执行
 
-- [ ] 在本机分别冒烟 `pnpm dev` 与 `pnpm start`（历史已测生产模式与 E2E；开发双进程模式若改动端口/代理需复测）。
-- [ ] 提交前运行 `git status` 并人工检查没有临时脚本、临时 Key、真实个人报告或未脱敏截图进入暂存区。
+- [ ] 在本机分别冒烟 `pnpm dev` 与 `pnpm start`（历史已测生产模式与 E2E；开发双进程模式尚未复测）。
+- [x] 2026-12-31 首次提交与 2026-12-31 文档同步前已人工检查 `git status` 与暂存清单：103 个首次提交文件中没有 `.env`、临时脚本、临时 Key、真实个人报告或未脱敏截图。
 
 ### 本地验证命令（最终一轮）
 
@@ -124,11 +125,12 @@ pnpm demo
 
 ### T-1（发布前一天）
 
-- [ ] 创建公开仓库并首次推送 `main`；CI 与 Pages 工作流真实通过。
-- [ ] 设置 About、topics、social preview、Pages、私密漏洞报告。
-- [ ] 在本地/朋友小范围体验：确认演示页能打开、GIF 能播放、移动端布局正常，收集 3–5 条真实反馈并修复明显问题。
-- [ ] 复查没有 `[x]` 与事实不符：尤其是远端 CI/Pages、社交发帖；真实 DeepSeek 验证已有记录，但不得夸大为全部错误路径已验证。
-- [ ] 检查链接：README 内相对链接、Pages URL、GitHub 作者主页、头像/海报都能打开。
+- [x] 创建公开仓库并首次推送 `main`；CI 与 Pages 工作流真实通过（2026-12-31：CI run `#52792211682`、Pages run `#52792211798`）。
+- [ ] 设置 About、topics、social preview、Pages、私密漏洞报告：About/Description、Website、Issues 与 Pages 已完成；Topics、Social preview、Private vulnerability reporting 尚未设置。
+- [x] 自动化验收：线上演示页可打开、GIF 本地可播放、桌面与移动端布局正常、PNG 导出成功（2026-12-31）。
+- [ ] 在本地/朋友小范围体验并收集 3–5 条真实反馈，修复明显问题。
+- [x] 复查没有 `[x]` 与事实不符：远端 CI/Pages 已实际成功并记录 run 链接；真实 DeepSeek 验证只声明成功路径，错误分支仍以模拟测试为主。
+- [x] 检查链接：2026-12-31 文档同步后复核 README/文档中的 16 个文件相对链接、13 个素材与 Pages URL（线上 200）；无缺失占位符。
 
 ### T-0（发布当天）
 
@@ -180,8 +182,8 @@ pnpm demo
 | AI 状态 | 已通过模拟测试，并于 2026-12-31 由维护者本机完成真实 DeepSeek 成功调用验证（成功路径；错误分支主要靠模拟测试）；静态页不展示生成结果 | “所有情况下真实可用”“实时 AI 解读效果”“AI 已替你判断风险” |
 | 发送给 AI | 打码邮箱 + 白名单结构化摘要 | “什么都不发”“只发本地” |
 | 数据源 | 本地优先 ≠ 完全离线；上游收到对应邮箱/哈希/用户名 | “完全离线”“100% 匿名” |
-| Pages | 只读静态演示页；启用后体验；无真实扫描 | “在线体检”“网页直接查邮箱” |
-| 未完成项 | 远端 CI/Pages、`pnpm dev` 双进程冒烟、社交发帖/Release | 提前标 `[x]` 或承诺已发布 npm |
+| Pages | 2026-12-31 已上线；只读静态演示页，无真实扫描；线上验收通过 | “在线体检”“网页直接查邮箱” |
+| 未完成项 | 仍需手动：`pnpm dev` 双进程与 `pnpm start` 冒烟、社交发帖、GitHub Release、npm 发布/Git tag；仓库设置：Topics、Social preview、Private vulnerability reporting、分支保护；GOOD_FIRST_ISSUES 中的 Issue 尚未创建 | 提前标 `[x]` 或承诺已发布 npm |
 
 ## 7. 上线后指标与维护
 

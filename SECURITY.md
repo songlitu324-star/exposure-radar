@@ -2,7 +2,7 @@
 
 ## English summary
 
-Supported version: **v0.1.0** (pre-release; no backport policy yet). Please report vulnerabilities **privately** via GitHub's “Report a vulnerability” (Private vulnerability reporting) on <https://github.com/songlitu324-star/exposure-radar/security/advisories/new> once the repository is public. Do **not** open a public issue, and never include real API keys or other people's personal data. This policy covers this repository's code and documentation; it does not cover third-party providers (LeakCheck, XposedOrNot, HIBP, Pwned Passwords, Gravatar, GitHub, DeepSeek, GitHub Pages) or a compromised local machine. We aim to acknowledge reports within 5 business days, but this is a best-effort open-source project without a legal SLA. The full scope and checklist are in Chinese below.
+Supported version: **v0.1.0** (pre-release; no backport policy yet). The repository is public. Private vulnerability reporting is not enabled yet; until the maintainer enables it in repository settings, do **not** post vulnerability details in a public issue — contact the maintainer via GitHub first to arrange a private channel. The intended private form is GitHub's “Report a vulnerability” on <https://github.com/songlitu324-star/exposure-radar/security/advisories/new>. Never include real API keys or other people's personal data. This policy covers this repository's code and documentation; it does not cover third-party providers (LeakCheck, XposedOrNot, HIBP, Pwned Passwords, Gravatar, GitHub, DeepSeek, GitHub Pages) or a compromised local machine. We aim to acknowledge reports within 5 business days, but this is a best-effort open-source project without a legal SLA. The full scope and checklist are in Chinese below.
 
 ## 支持的版本
 
@@ -12,11 +12,11 @@ Supported version: **v0.1.0** (pre-release; no backport policy yet). Please repo
 
 ## 如何私下报告
 
-仓库公开后，请优先使用 GitHub 的私密漏洞报告：
+仓库已公开。私密漏洞报告入口尚未在仓库设置中启用；启用前请先通过维护者主页 <https://github.com/songlitu324-star> 所列的公开联系方式私信，并先只发送最小信息，不要在公开 Issue、Discussion 或群聊中张贴细节。启用后的目标入口为 GitHub 的私密漏洞报告：
 
 <https://github.com/songlitu324-star/exposure-radar/security/advisories/new>
 
-如果该入口暂不可用，请通过维护者主页 <https://github.com/songlitu324-star> 所列的公开联系方式私信，并先只发送最小信息，不要在公开 Issue、Discussion 或群聊中张贴细节。
+如果入口仍不可用，请同样通过维护者主页所列的公开联系方式私信，不要公开漏洞细节。
 
 **请不要发送**：真实的 DeepSeek / HIBP API Key、他人的邮箱/个人信息、未经脱敏的扫描报告、可直接利用的完整攻击载荷到公开渠道。报告内容建议包含：
 

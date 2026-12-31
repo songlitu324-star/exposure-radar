@@ -30,7 +30,7 @@ Exposure Radar is local-first: there is no project-operated backend, account sys
 - `--check-password` 以交互方式读取密码，不回显、不进入命令历史；只把 SHA-1 大写哈希的前 5 位发给 Pwned Passwords，返回的后缀哈希在本地比对，报告只存命中次数。
 - `--ai` 同样只发送字段白名单内的摘要；Key 建议通过 `HIBP_API_KEY` / `DEEPSEEK_API_KEY` 环境变量提供，不建议写进命令行参数。
 
-### 静态演示页（GitHub Pages，部署后）
+### 静态演示页（GitHub Pages，2026-12-31 已上线）
 
 - 部署在 GitHub Pages 的页面是独立构建产物，只读取构建期生成的虚构 fixture（`apps/web/src/fixtures/demo-report.json`）。
 - 不包含真实扫描 API 客户端、`HomePage` 表单、`AiSection` Key 输入框或真实查询逻辑；不提供任何可提交真实标识符的表单控件，报告页仅保留用于标记进度的勾选框（只存当前页面内存），AI 面板按钮为禁用状态。
